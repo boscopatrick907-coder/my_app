@@ -1,0 +1,18 @@
+.sky {
+  position: relative; overflow: hidden; color: #fff; border-radius: 0 0 28px 28px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  background: linear-gradient(180deg, var(--top) 0%, var(--mid) 62%, var(--low) 100%);
+  transition: background .8s;
+  min-height: 236px;
+}
+.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sun { transition: transform 1.1s cubic-bezier(.2, .8, .2, 1); }
+.stars { transition: opacity .8s; }
+.content {
+  position: relative; min-height: 236px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+  padding: 20px max(16px, env(safe-area-inset-left)) 26px;
+}
+@media (min-width: 960px) {
+  .sky { margin: 0 0 0; border-radius: 0 0 32px 32px; min-height: 280px; }
+  .content { min-height: 280px; padding: 32px 36px 32px; }
+}

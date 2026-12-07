@@ -1,0 +1,73 @@
+.head { padding: 28px 0 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.head h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); font-weight: 800; }
+.head p { margin: 6px 0 0; color: var(--muted); }
+
+/* day switcher */
+.days {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: 640px;
+}
+.days button {
+  position: relative; min-height: 40px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  font-weight: 600; font-size: 14px; color: var(--muted);
+}
+.days button:hover { color: var(--ink); background: var(--surface-2); }
+.days button[aria-pressed="true"] { background: var(--night); color: #fff; }
+.days button[data-today]::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--dawn);
+}
+@media (prefers-color-scheme: dark) {
+  .days button[aria-pressed="true"] { background: var(--ink); color: var(--night); }
+}
+
+.sheetCard { padding: 8px 22px 22px; }
+.summary { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid; grid-template-columns: 52px 4px minmax(0, 1fr) auto; gap: 14px; align-items: start;
+  padding: 14px 0; border-top: 1px solid var(--line);
+}
+.row:first-child { border-top: 0; }
+.time { font-weight: 700; font-size: 15px; display: grid; line-height: 1.3; padding-top: 2px; }
+.time small { font-weight: 500; font-size: 13px; color: var(--muted); }
+.rail { align-self: stretch; border-radius: 4px; background: var(--c); min-height: 40px; }
+.row[data-rest] .rail { background: repeating-linear-gradient(180deg, var(--c) 0 4px, transparent 4px 8px); opacity: .6; }
+.body { min-width: 0; padding-top: 1px; }
+.title {
+  border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font-weight: 600; font-size: 16px;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .15s;
+}
+.title:hover { text-decoration-color: currentColor; }
+.detail { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.tags { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tags span { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.tags .area { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+
+/* sheet form */
+.form { display: grid; gap: 14px; }
+.opt { font-weight: 400; }
+.two { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 1.3fr; }
+@media (max-width: 520px) {
+  .three { grid-template-columns: 1fr 1fr; }
+  .three > :last-child { grid-column: 1 / -1; }
+}
+.fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 8px; margin: 0; }
+.fieldset legend { padding: 0 6px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.dayPick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dayPick button {
+  min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 14px;
+}
+.dayPick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.presets { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px -6px 0; }
+.presets .btn { color: var(--muted); }
+
+.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--night); flex: none; }
+.check span { display: grid; }
+.check b { font-weight: 600; font-size: 15px; }
+.check small { color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) { .check input { accent-color: var(--dawn); } }
+.warn { margin: 0; font-size: 14px; color: var(--danger); }
+select.input { appearance: auto; }

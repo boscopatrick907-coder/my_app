@@ -1,0 +1,68 @@
+.page { min-height: 100dvh; background: var(--bg); }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative; overflow: hidden; color: #fff; min-height: min(92dvh, 860px);
+  background: linear-gradient(180deg, #14173a 0%, #2a2466 58%, #7a4277 100%);
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 18px) max(20px, 6vw) clamp(150px, 24vh, 230px);
+}
+.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sun { animation: rise 2.4s cubic-bezier(.2, .7, .2, 1) .2s both; }
+@keyframes rise {
+  from { transform: translateY(170px); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .sun { animation: none; } }
+
+.nav { position: relative; display: flex; justify-content: space-between; align-items: center; }
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-display), sans-serif; font-stretch: 125%; font-weight: 800; font-size: 22px;
+}
+.brand i { width: 22px; height: 11px; border-radius: 22px 22px 0 0; background: var(--dawn); box-shadow: 0 0 16px rgb(255 138 61 / .6); }
+.signIn { color: #fff; font-weight: 600; text-decoration: none; padding: 10px 4px; }
+.signIn:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.copy { position: relative; margin: clamp(48px, 13vh, 140px) 0 0; max-width: 760px; }
+.copy h1 { margin: 0; font-size: clamp(42px, 8.4vw, 96px); font-weight: 800; line-height: .98; max-width: 11ch; }
+.copy p { margin: 22px 0 0; max-width: 46ch; font-size: clamp(17px, 1.6vw, 19px); color: rgb(255 255 255 / .8); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.primary { background: var(--dawn); border-color: var(--dawn); color: #1b0d02; min-height: 50px; padding: 0 24px; font-size: 16px; }
+.primary:hover { background: #ffa05f; border-color: #ffa05f; }
+.ghost { background: transparent; border-color: rgb(255 255 255 / .35); color: #fff; min-height: 50px; padding: 0 22px; font-size: 16px; }
+.ghost:hover { border-color: #fff; }
+
+/* ---------- features ---------- */
+.main { max-width: 1120px; margin: 0 auto; padding: clamp(48px, 8vw, 96px) max(20px, 5vw) 24px; display: grid; gap: clamp(48px, 8vw, 96px); }
+.feature { display: grid; gap: 24px; align-items: center; }
+@media (min-width: 860px) {
+  .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; }
+  .feature:nth-child(2) .text { order: 2; }
+}
+.text h2 { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 800; }
+.text p { margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: 44ch; }
+
+.mini { list-style: none; margin: 0; padding: 8px 20px; }
+.mini li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.mini li:first-child { border-top: 0; }
+.mini li > span:first-child { font-weight: 700; font-size: 15px; }
+.mini b { font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.mini b::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.mini .tick { cursor: default; }
+.tick[data-on] { background: var(--ink); border-color: var(--ink); }
+.tick[data-on] svg { opacity: 1; }
+
+.goalDemo { padding: 22px; display: grid; gap: 14px; border-top: 4px solid var(--series-5); }
+.goalDemo small { color: var(--muted); font-size: 13px; }
+.goalDemo > b { font-size: 24px; font-weight: 800; margin-top: -8px; }
+.measure { display: grid; gap: 6px; }
+.measure span { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; }
+.measure em { font-style: normal; font-weight: 500; color: var(--muted); }
+.measure div { height: 8px; border-radius: 99px; background: var(--empty); overflow: hidden; }
+.measure i { display: block; height: 100%; border-radius: 99px; background: var(--series-5); }
+
+.chartDemo { padding: 22px; }
+
+.footer { text-align: center; padding: 40px 20px calc(56px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 12px; }
+.footer p { margin: 0; color: var(--muted); font-size: 14px; }

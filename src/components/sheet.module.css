@@ -1,0 +1,8 @@
+.inner { padding: 20px 22px 22px; display: grid; gap: 16px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px -8px 0 0; }
+.head h2 { margin: 0; font-size: 24px; font-weight: 800; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.actions > :first-child:not(:only-child) { margin-right: auto; }
+@media (max-width: 640px) {
+  .actions .btn-primary { flex: 1; }
+}
