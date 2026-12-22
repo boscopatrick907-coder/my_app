@@ -204,3 +204,178 @@ export type RoutineBlock = typeof routineBlock.$inferSelect;
 export type Goal = typeof goal.$inferSelect;
 export type Measure = typeof measure.$inferSelect;
 export type Step = typeof step.$inferSelect;
+
+/* ---------- life plan ---------- */
+
+/** One row per user: the personal code and plan settings. */
+export const userPlan = pgTable("user_plan", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** The personal code, one rule per line. */
+  code: text("code").default("").notNull(),
+  /** Monthly spending budget in FCFA, null = not set. */
+  monthlyBudget: integer("monthly_budget"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Current level (1–4) of each life area. */
+export const areaLevel = pgTable(
+  "area_level",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    area: text("area").notNull(),
+    level: integer("level").default(1).notNull(),
+    /** Monday of the first week that counts towards the next level. */
+    sinceWeek: date("since_week", { mode: "string" }).notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.area] })],
+);
+
+/**
+ * A daily minimum (cadence "day") or a weekly habit (cadence "week", `target` times a week).
+ * `blockId` links it to a timetable block: ticking either one counts.
+ * `auto` = "journal" or "expense": done when a journal entry or an expense exists that day.
+ */
+export const habit = pgTable(
+  "habit",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    area: text("area").notNull(),
+    title: text("title").notNull(),
+    cadence: text("cadence").default("day").notNull(),
+    target: integer("target").default(1).notNull(),
+    /** Bitmask of weekdays for daily habits, bit 0 = Monday. */
+    days: integer("days").default(127).notNull(),
+    blockId: uuid("block_id").references(() => routineBlock.id, { onDelete: "set null" }),
+    auto: text("auto"),
+    position: integer("position").default(0).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("habit_user_idx").on(t.userId)],
+);
+
+export const habitCheck = pgTable(
+  "habit_check",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    habitId: uuid("habit_id")
+      .notNull()
+      .references(() => habit.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.habitId, t.day] }), index("habit_check_user_day_idx").on(t.userId, t.day)],
+);
+
+/** The 3-line evening journal. */
+export const journal = pgTable(
+  "journal",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    wentWell: text("went_well").default("").notNull(),
+    improve: text("improve").default("").notNull(),
+    topTask: text("top_task").default("").notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+/** Sunday review: a 1–10 score per area, and whether this week met the level's criteria. */
+export const weekScore = pgTable(
+  "week_score",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Monday of the week. */
+    week: date("week", { mode: "string" }).notNull(),
+    area: text("area").notNull(),
+    score: integer("score").notNull(),
+    met: boolean("met").default(false).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.week, t.area] })],
+);
+
+export const weekPlan = pgTable(
+  "week_plan",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    week: date("week", { mode: "string" }).notNull(),
+    extraArea: text("extra_area"),
+    extraAction: text("extra_action").default("").notNull(),
+    plan: text("plan").default("").notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.week] })],
+);
+
+/** Focus areas and the monthly sentence. */
+export const monthPlan = pgTable(
+  "month_plan",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** "YYYY-MM". */
+    month: text("month").notNull(),
+    focus: text("focus").array().default([]).notNull(),
+    sentence: text("sentence").default("").notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.month] })],
+);
+
+/** Money in and out, in FCFA. kind: "spent" | "received" | "saved". */
+export const expense = pgTable(
+  "expense",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    amount: integer("amount").notNull(),
+    note: text("note").default("").notNull(),
+    kind: text("kind").default("spent").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("expense_user_day_idx").on(t.userId, t.day)],
+);
+
+/** Reading list, in reading order. status: "todo" | "reading" | "done". */
+export const book = pgTable(
+  "book",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    title: text("title").notNull(),
+    author: text("author").default("").notNull(),
+    area: text("area").notNull(),
+    note: text("note").default("").notNull(),
+    status: text("status").default("todo").notNull(),
+    doneOn: date("done_on", { mode: "string" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("book_user_idx").on(t.userId)],
+);
+
+export type Habit = typeof habit.$inferSelect;
+export type Book = typeof book.$inferSelect;
+export type Expense = typeof expense.$inferSelect;

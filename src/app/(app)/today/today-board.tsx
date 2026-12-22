@@ -33,6 +33,10 @@ export function TodayBoard(props: {
   nextDay: string | null;
   firstName: string;
   blocks: BoardBlock[];
+  /** Shown between the sky and the timetable. */
+  top?: React.ReactNode;
+  /** Shown after the timetable. */
+  bottom?: React.ReactNode;
 }) {
   const { day, today, nowMin, prevDay, nextDay, firstName } = props;
   const [blocks, applyPatch] = useOptimistic(props.blocks, (state, p: Patch) =>
@@ -109,6 +113,14 @@ export function TodayBoard(props: {
         </p>
       )}
 
+      {props.top}
+
+      <div className={styles.sectionHead}>
+        <h2>Timetable</h2>
+        <Link href="/routine" className="btn btn-ghost btn-sm">
+          Edit
+        </Link>
+      </div>
       <ol className={styles.list}>
         {blocks.map((b) => {
           const a = area(b.area);
@@ -169,6 +181,7 @@ export function TodayBoard(props: {
           </Link>
         </div>
       )}
+      {props.bottom}
     </>
   );
 }

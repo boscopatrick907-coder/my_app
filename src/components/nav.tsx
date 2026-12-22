@@ -4,14 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
-import { IconChart, IconClock, IconLogout, IconSun, IconTarget } from "./icons";
+import { IconChart, IconClock, IconLevels, IconLogout, IconSun, IconTarget, IconWallet } from "./icons";
 import styles from "./shell.module.css";
 
 const LINKS = [
-  { href: "/today", label: "Today", Icon: IconSun },
-  { href: "/dashboard", label: "Dashboard", Icon: IconChart },
-  { href: "/goals", label: "Goals", Icon: IconTarget },
-  { href: "/routine", label: "Timetable", Icon: IconClock },
+  { href: "/today", label: "Today", Icon: IconSun, tab: true },
+  { href: "/plan", label: "Plan", Icon: IconLevels, tab: true },
+  { href: "/money", label: "Money", Icon: IconWallet, tab: true },
+  { href: "/dashboard", label: "Dashboard", Icon: IconChart, tab: true },
+  { href: "/goals", label: "Goals", Icon: IconTarget, tab: true },
+  { href: "/routine", label: "Timetable", Icon: IconClock, tab: false },
 ] as const;
 
 export function RailNav() {
@@ -32,7 +34,7 @@ export function TabBar() {
   const path = usePathname();
   return (
     <nav aria-label="Main" className={styles.tabbar}>
-      {LINKS.map(({ href, label, Icon }) => (
+      {LINKS.filter((l) => l.tab).map(({ href, label, Icon }) => (
         <Link key={href} href={href} className={styles.tab} aria-current={path.startsWith(href) ? "page" : undefined}>
           <Icon />
           <span>{label}</span>

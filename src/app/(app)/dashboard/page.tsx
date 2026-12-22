@@ -6,6 +6,8 @@ import { Donut, type Slice } from "@/components/donut";
 import chart from "@/components/charts.module.css";
 import { AREAS, area } from "@/lib/areas";
 import { addDays, DAY_NAMES, formatDay, nowIn, runsOn, weekdayIndex } from "@/lib/dates";
+import { LEVELS, LIFE_AREAS } from "@/lib/plan";
+import { getAreaStatus, getPlanBasics, minimumsByArea } from "@/lib/plan-queries";
 import { getGoals, getHistory, streak, type DayScore } from "@/lib/queries";
 import { getTz, getUser } from "@/lib/session";
 import styles from "./dashboard.module.css";
@@ -42,7 +44,13 @@ async function Dashboard() {
   const today = nowIn(tz).day;
   const joined = new Date(user.createdAt).toISOString().slice(0, 10);
   const since = joined < today ? joined : today;
-  const [history, goals] = await Promise.all([getHistory(user.id, today, since), getGoals(user.id)]);
+  const basics = await getPlanBasics(user.id, today);
+  const [history, goals, levels, mins] = await Promise.all([
+    getHistory(user.id, today, since),
+    getGoals(user.id),
+    getAreaStatus(user.id, today),
+    minimumsByArea(user.id, addDays(today, -29), today, basics.planStart),
+  ]);
   const { routine, days, ticks, from } = history;
   // Always show two full weeks; days before the account existed are blank.
   const last14: DayScore[] = [];
@@ -118,6 +126,37 @@ async function Dashboard() {
         <h2 className={chart.figTitle}>Last 12 weeks</h2>
         <p className={styles.sub}>A good day means 80% or more of the timetable ticked.</p>
         <Calendar days={days} today={today} since={from} />
+      </section>
+
+      <section className={`card ${styles.pad} ${styles.goalsCard}`}>
+        <div className={styles.rowHead}>
+          <h2 className={chart.figTitle}>Life areas: daily minimums, last 30 days</h2>
+          <Link href="/plan" className="btn btn-sm">
+            Open plan
+          </Link>
+        </div>
+        <ul className={styles.goalBars}>
+          {LIFE_AREAS.map((a) => {
+            const m = mins.get(a.id);
+            const pct = m && m.due ? Math.round((m.done / m.due) * 100) : null;
+            const lv = levels.find((l) => l.id === a.id)?.level ?? 1;
+            return (
+              <li key={a.id}>
+                <div className={styles.goalLine}>
+                  <span>{a.name}</span>
+                  <b className="num">{pct === null ? "–" : `${pct}%`}</b>
+                </div>
+                <div className={styles.track} role="progressbar" aria-label={`${a.name} daily minimums`} aria-valuenow={pct ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                  {!!pct && <i style={{ width: `${pct}%`, background: "var(--series-1)" }} />}
+                </div>
+                <small>
+                  Level {lv}: {LEVELS[lv - 1].name}
+                  {basics.focus.includes(a.id) ? ", focus this month" : ""}
+                </small>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className={`card ${styles.pad} ${styles.goalsCard}`}>

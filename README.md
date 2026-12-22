@@ -13,6 +13,15 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
   - It can also update itself: it counts the days you tick a block, adds up what you log on a block, or counts good days.
 - **Timetable**: add, edit and delete blocks, with times, days of the week, life area, and an optional number to log.
 
+### Life plan
+
+- **Eight life areas, four levels each** (Foundation, Consistent, Strong, Mastery). An area moves up only after its level is met 4 Sundays in a row.
+- **Daily minimums and weekly habits** on Today, grouped by area with this month's two focus areas first. "Never miss twice" flags a minimum missed on its last due day, and turns red after two. Minimums linked to a timetable block tick both at once.
+- **Morning code** to reread, **yesterday's top task**, and a **3-line evening journal**.
+- **Sunday review** at `/plan/review`: score each area 1 to 10, mark the level met, give the lowest area one extra action, plan the week, and see an 8-week score heatmap. On the last Sunday of the month: move areas up, pick two focus areas, write one sentence.
+- **Money** at `/money`: log money spent, received and saved in FCFA, saving rate against 10%, and a monthly budget.
+- **Reading list** of 12 books in order, one "reading" at a time.
+
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router, Cache Components, Server Actions, `proxy.ts`)

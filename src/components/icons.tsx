@@ -37,3 +37,12 @@ export const IconLogout = (p: P) => (
 export const IconLink = (p: P) => (
   <svg {...base} {...p}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
 );
+export const IconLevels = (p: P) => (
+  <svg {...base} {...p}><path d="M4 20h4v-5H4zM10 20h4V10h-4zM16 20h4V4h-4z" /></svg>
+);
+export const IconWallet = (p: P) => (
+  <svg {...base} {...p}><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3" /><rect x="4" y="8" width="16" height="12" rx="2.5" /><path d="M16 14h.01" strokeWidth={3} /></svg>
+);
+export const IconBook = (p: P) => (
+  <svg {...base} {...p}><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19" /></svg>
+);

@@ -83,3 +83,28 @@ export function describeDays(days: number) {
   if (days === WEEKEND) return "Weekends";
   return DAY_NAMES.filter((_, i) => days & (1 << i)).join(", ");
 }
+
+/** Monday of the week that contains `day`. */
+export function weekStart(day: string) {
+  return addDays(day, -weekdayIndex(day));
+}
+
+/** "YYYY-MM" of a day. */
+export function monthOf(day: string) {
+  return day.slice(0, 7);
+}
+
+export function addMonths(month: string, n: number) {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+export function formatMonth(month: string, opts: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" }) {
+  return new Date(month + "-15T12:00:00Z").toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
+}
+
+/** True when `day` falls in the last 7 days of its month (the last Sunday is in there). */
+export function inLastWeekOfMonth(day: string) {
+  return monthOf(addDays(day, 7)) !== monthOf(day);
+}

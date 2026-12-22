@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { addDays, isDay, nowIn } from "@/lib/dates";
+import { addDays, isDay, nowIn, weekStart, weekdayIndex } from "@/lib/dates";
+import { getHabitsForDay, getJournal, getPlanBasics, getWeekPlan, getWeekReview } from "@/lib/plan-queries";
 import { getDay } from "@/lib/queries";
 import { getTz, getUser } from "@/lib/session";
+import { DayTop, JournalCard, Minimums } from "./plan-today";
 import { TodayBoard } from "./today-board";
 import styles from "./today.module.css";
 
@@ -20,8 +22,19 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
   const [user, tz, sp] = await Promise.all([getUser(), getTz(), searchParams]);
   const now = nowIn(tz);
   const requested = typeof sp.d === "string" && isDay(sp.d) && sp.d <= now.day ? sp.d : now.day;
-  const blocks = await getDay(user.id, requested);
+  const basics = await getPlanBasics(user.id, now.day);
+  const week = weekStart(requested);
+  const [blocks, habits, journal, yesterday, lastWeek, thisWeek] = await Promise.all([
+    getDay(user.id, requested),
+    getHabitsForDay(user.id, requested, basics.planStart),
+    getJournal(user.id, requested),
+    getJournal(user.id, addDays(requested, -1)),
+    getWeekPlan(user.id, addDays(week, -7)),
+    weekdayIndex(requested) === 6 ? getWeekReview(user.id, week) : null,
+  ]);
   const first = user.name.split(" ")[0];
+  const isToday = requested === now.day;
+  const code = basics.code.split("\n").filter(Boolean);
   return (
     <TodayBoard
       key={requested}
@@ -44,6 +57,23 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
         done: b.done,
         value: b.value,
       }))}
+      top={
+        <DayTop
+          day={requested}
+          isToday={isToday}
+          topTask={yesterday?.topTask || null}
+          extraAction={lastWeek?.extraArea && lastWeek.extraAction ? { area: lastWeek.extraArea, action: lastWeek.extraAction } : null}
+          reviewDue={!!thisWeek && !thisWeek.done}
+          code={code}
+          codeHabit={habits.find((h) => h.auto === "code") ?? null}
+        />
+      }
+      bottom={
+        <>
+          <Minimums day={requested} isToday={isToday} habits={habits} focus={basics.focus} />
+          <JournalCard key={requested} day={requested} isToday={isToday} journal={journal} />
+        </>
+      }
     />
   );
 }
