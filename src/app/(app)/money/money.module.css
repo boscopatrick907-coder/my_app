@@ -33,7 +33,7 @@
 .budgetHead :global(.btn) { color: rgb(255 255 255 / .8); }
 .budgetHead :global(.btn:hover) { background: rgb(255 255 255 / .1); color: #fff; }
 .bar { height: 10px; border-radius: 5px; background: rgb(255 255 255 / .14); margin-top: 8px; overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.bar i { display: block; height: 100%; border-radius: 5px; background: var(--mark); }
 .bar[data-over] i { background: #ff6b6b; }
 .budgetText { margin: 6px 0 0; font-size: 13.5px; color: rgb(255 255 255 / .8); }
 .budgetText[data-over] { color: #ff9a9a; font-weight: 600; }

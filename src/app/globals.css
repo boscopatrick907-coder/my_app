@@ -1,50 +1,51 @@
 @import "tailwindcss";
 
 /*
-  ma_app: "Ndop at night". The indigo royal cloth of the Cameroon Grassfields, worn
-  after dark: white motifs on deep indigo, brass for every kept promise, camwood red
-  for what is happening now. Dark is the only theme.
+  ma_app: Ndop. The royal cloth of the Cameroon Grassfields is cotton dyed indigo with
+  the pattern left white. So: white pages, indigo cloth bands with white motifs, indigo
+  for every kept promise, and camwood red only for what is happening now.
 
-  Night   #070920  page             Brass    #D9A23A  accent: kept, focus, levels
-  Indigo  #1B2470  cloth panels     Camwood  #E66A4F  now
-  Panel   #11142E  cards            Chalk    #EEF0FB  text
+  Cotton  #F3F4F8  page            Indigo   #1B2470  cloth, primary, kept
+  White   #FFFFFF  cards           Camwood  #B8452C  now
+  Dye     #10164A  text, top bar
   Chart series: Grassfields hues in a fixed order, checked for colour-blind separation
-  on adjacent pairs against the card colour (see src/lib/areas.ts).
+  on adjacent pairs against white (see src/lib/areas.ts).
 */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --indigo: #1b2470;
   --indigo-2: #2a358f;
-  --indigo-deep: #0b0f38;
-  --accent: #d9a23a;
-  --accent-ink: #e9b95e;
-  --bg: #070920;
-  --surface: #11142e;
-  --surface-2: #191d40;
-  --ink: #eef0fb;
-  --muted: #a3a8c9;
-  --line: #242a55;
-  --good: #3ccf6e;
-  --danger: #ff6b6b;
-  --empty: #222750;
+  --indigo-deep: #10164a;
+  --accent: #1b2470;
+  --accent-ink: #2a358f;
+  --mark: #ffffff;
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-2: #eceef5;
+  --ink: #10164a;
+  --muted: #565b7d;
+  --line: #dcdfea;
+  --good: #0a7f33;
+  --danger: #c02c2c;
+  --empty: #e4e6f0;
 
   /* Grassfields: bead blue, brass, river blue, camwood red, plum, palm green */
-  --series-1: #6d88f2;
-  --series-2: #dba63c;
-  --series-3: #28b2c4;
-  --series-4: #e66a4f;
-  --series-5: #a86fd0;
-  --series-6: #9ad37a;
+  --series-1: #3a5bd9;
+  --series-2: #b57c06;
+  --series-3: #1592b8;
+  --series-4: #c4452c;
+  --series-5: #8d4aa6;
+  --series-6: #2e8b57;
 
-  --camwood: #e66a4f;
-  --field: #0c0f2a;
-  --field-line: #343b72;
-  --sel-bg: var(--accent);
-  --sel-ink: var(--indigo-deep);
-  --lift: 0 1px 0 rgb(0 0 0 / .35), 0 18px 36px -24px rgb(0 0 0 / .9);
+  --camwood: #b8452c;
+  --field: #f6f7fb;
+  --field-line: #c3c7d9;
+  --sel-bg: var(--indigo);
+  --sel-ink: #ffffff;
+  --lift: none;
 
-  --radius-lg: 12px;
-  --radius: 8px;
+  --radius-lg: 10px;
+  --radius: 6px;
   --rail: 244px;
   --tabbar: 64px;
 }
@@ -76,8 +77,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .display {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-stretch: 118%;
-  font-weight: 800;
+  font-stretch: 104%;
+  font-weight: 780;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -103,8 +104,8 @@ h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-stret
 }
 .btn:hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
 .btn:disabled { opacity: .55; cursor: default; }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--indigo-deep); font-weight: 700; }
-.btn-primary:hover { background: #e9b95e; border-color: #e9b95e; }
+.btn-primary { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 700; }
+.btn-primary:hover { background: var(--indigo-2); border-color: var(--indigo-2); }
 .btn-ghost { background: transparent; border-color: transparent; }
 .btn-ghost:hover { background: var(--surface-2); border-color: transparent; }
 .btn-danger { color: var(--danger); }
@@ -127,7 +128,7 @@ h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-stret
 .input:hover { border-bottom-color: color-mix(in srgb, var(--ink) 55%, var(--field-line)); }
 .input:focus {
   outline: none; background: var(--surface); border-color: var(--line); border-bottom-color: var(--accent-ink);
-  box-shadow: 0 6px 16px -12px rgb(0 0 0 / .6);
+  box-shadow: none;
 }
 textarea.input { padding: 11px 12px; min-height: 80px; resize: vertical; line-height: 1.45; }
 select.input {
@@ -151,9 +152,9 @@ input[type="checkbox"]:checked::after { background: var(--sel-ink); }
 dialog.sheet {
   border: 0; padding: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink);
   width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
-  box-shadow: 0 30px 80px rgb(10 12 40 / .35);
+  box-shadow: 0 24px 60px rgb(16 22 74 / .25);
 }
-dialog.sheet::backdrop { background: rgb(10 12 40 / .55); }
+dialog.sheet::backdrop { background: rgb(16 22 74 / .5); }
 @media (max-width: 640px) {
   dialog.sheet {
     margin: auto 0 0; width: 100vw; max-width: 100vw; max-height: 92dvh;
@@ -175,7 +176,7 @@ dialog.sheet::backdrop { background: rgb(10 12 40 / .55); }
 .tick:active::before { transform: rotate(45deg) scale(.9); }
 .tick svg { position: relative; width: 18px; height: 18px; opacity: 0; transition: opacity .15s; }
 .tick[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
-.tick[aria-pressed="true"] svg { opacity: 1; color: var(--indigo-deep); }
+.tick[aria-pressed="true"] svg { opacity: 1; color: #fff; }
 
 .skeleton { background: var(--surface-2); border-radius: 8px; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }

@@ -1,0 +1,110 @@
+package app.maapp
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.net.Uri
+import android.provider.Settings
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+
+/**
+ * What the ma_app pages can ask the phone, as window.MaAndroid. Every call checks that the page
+ * showing is ma_app itself, so no other site can read your apps or change the blocker.
+ */
+class Bridge(private val activity: MainActivity) {
+    private val ctx get() = activity.applicationContext
+
+    private fun trusted(): Boolean = activity.onOwnSite
+
+    @JavascriptInterface
+    fun version(): String = BuildConfig.VERSION_NAME
+
+    @JavascriptInterface
+    fun status(): String {
+        if (!trusted()) return "{}"
+        val active = Focus.active(ctx)
+        return JSONObject()
+            .put("enabled", BlockerService.isEnabled(ctx))
+            .put("blockedCount", Focus.blocked(ctx).size)
+            .put("blocks", JSONArray(Focus.blocksJson(ctx)))
+            .put("lastSync", Focus.lastSync(ctx))
+            .put("activeTitle", active?.title ?: JSONObject.NULL)
+            .put("activeUntil", active?.untilMillis ?: JSONObject.NULL)
+            .toString()
+    }
+
+    /** Launchable apps with a small icon, sorted by name. */
+    @JavascriptInterface
+    fun apps(): String {
+        if (!trusted()) return "[]"
+        val pm = ctx.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        @Suppress("DEPRECATION")
+        val list = pm.queryIntentActivities(launcher, 0)
+            .map { it.activityInfo.applicationInfo }
+            .distinctBy { it.packageName }
+            .filter { it.packageName != ctx.packageName }
+            .map { info -> Triple(info.packageName, pm.getApplicationLabel(info).toString(), info) }
+            .sortedBy { it.second.lowercase() }
+        val blocked = Focus.blocked(ctx)
+        val out = JSONArray()
+        for ((pkg, label, info) in list) {
+            out.put(
+                JSONObject().put("pkg", pkg).put("label", label).put("blocked", pkg in blocked)
+                    .put("icon", iconData(pm.getApplicationIcon(info))),
+            )
+        }
+        return out.toString()
+    }
+
+    @JavascriptInterface
+    fun setBlocked(json: String) {
+        if (!trusted()) return
+        val a = JSONArray(json)
+        Focus.setBlocked(ctx, List(a.length()) { a.getString(it) }.toSet())
+    }
+
+    @JavascriptInterface
+    fun startFocus(minutes: Int) {
+        if (!trusted()) return
+        Focus.startManual(ctx, minutes)
+    }
+
+    /** Copies the focus blocks again; the page gets window.maFocusSynced(ok) when done. */
+    @JavascriptInterface
+    fun sync() {
+        if (!trusted()) return
+        Focus.sync(ctx) { ok -> activity.runOnUiThread { activity.js("window.maFocusSynced && window.maFocusSynced($ok)") } }
+    }
+
+    @JavascriptInterface
+    fun openAccessibilitySettings() {
+        if (!trusted()) return
+        activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** App info, where Android 13+ hides "Allow restricted settings" in the ⋮ menu. */
+    @JavascriptInterface
+    fun openAppInfo() {
+        if (!trusted()) return
+        activity.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    private fun iconData(d: android.graphics.drawable.Drawable): String {
+        val size = 72
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        d.setBounds(0, 0, size, size)
+        d.draw(c)
+        val out = ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bmp.recycle()
+        return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    }
+}

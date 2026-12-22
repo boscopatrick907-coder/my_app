@@ -1,0 +1,40 @@
+.page { display: grid; gap: 16px; padding-bottom: 8px; }
+.head { padding: 24px 0 4px; }
+.head h1 { margin: 0; font-size: clamp(36px, 8vw, 48px); }
+.head p { margin: 10px 0 0; color: var(--muted); max-width: 52ch; }
+
+.cloth { position: relative; overflow: hidden; isolation: isolate; background: var(--indigo); color: #fff; border-radius: var(--radius-lg); padding: 22px 20px; display: grid; gap: 10px; justify-items: start; }
+.tex { position: absolute; inset: 0; z-index: -1; opacity: .14; }
+.cloth h2 { margin: 0; font-size: clamp(24px, 6vw, 32px); line-height: 1.1; }
+.cloth p { margin: 0; color: rgb(255 255 255 / .82); max-width: 46ch; }
+.cloth small { color: rgb(255 255 255 / .7); }
+.kicker { font-size: 14px; font-weight: 600; }
+.light { background: #fff; border-color: #fff; color: var(--indigo); font-weight: 700; }
+.light:hover { background: #e4e7f4; border-color: #e4e7f4; }
+.now { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.now .light { min-width: 84px; }
+
+.setup { padding: 18px; display: grid; gap: 12px; justify-items: start; border-color: var(--camwood); }
+.setup h2, .blocks h2, .apps h2 { margin: 0; font-size: 18px; }
+.setup p { margin: 0; }
+.help { width: 100%; border-top: 1px solid var(--line); padding-top: 10px; }
+.help summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.help p { margin: 4px 0 12px; color: var(--muted); }
+
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.blocks, .apps { padding: 18px; display: grid; gap: 12px; }
+.blocks ul { list-style: none; margin: 0; padding: 0; }
+.blocks li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.blocks li span { font-weight: 700; grid-row: span 2; }
+.blocks li small { color: var(--muted); }
+.muted { margin: 0; color: var(--muted); font-size: 14px; }
+
+.listTitle { margin: 10px 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; font-family: var(--font-body), sans-serif; }
+.appList { list-style: none; margin: 0; padding: 0; }
+.appList li + li { border-top: 1px solid var(--line); }
+.appList label { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 60px; cursor: pointer; }
+.appList img { border-radius: 9px; }
+.appList span { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.steps { margin: 0; padding: 18px 18px 18px 38px; display: grid; gap: 12px; }
+.steps li::marker { font-weight: 700; color: var(--indigo); }

@@ -113,6 +113,8 @@ export const routineBlock = pgTable(
     days: integer("days").notNull(),
     /** false = shown in the timetable but not ticked (meals, travel). */
     tracked: boolean("tracked").default(true).notNull(),
+    /** Focus time: the Android app blocks distracting apps during this block. */
+    focus: boolean("focus").default(false).notNull(),
     /** Optional count to log with the tick, e.g. "pages" or "push-ups". */
     unit: text("unit"),
     target: integer("target"),

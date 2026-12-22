@@ -46,6 +46,7 @@ export const auth = betterAuth({
               endMin: b.endMin,
               days: b.days,
               tracked: b.tracked ?? true,
+              focus: b.focus ?? false,
               unit: b.unit ?? null,
               target: b.target ?? null,
             })),

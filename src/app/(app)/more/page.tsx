@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { IconBook, IconChevron, IconClock, IconTarget, IconWallet } from "@/components/icons";
+import { IconBook, IconChevron, IconClock, IconFocus, IconTarget, IconWallet } from "@/components/icons";
 import { SignOutButton } from "@/components/nav";
 import { Mark } from "@/components/ndop";
 import { InstallButton } from "@/components/pwa";
@@ -11,6 +11,7 @@ import styles from "./more.module.css";
 export const metadata: Metadata = { title: "More" };
 
 const LINKS = [
+  { href: "/focus", label: "Focus", hint: "Block distracting apps during focus time", Icon: IconFocus },
   { href: "/goals", label: "Goals", hint: "What you're working towards", Icon: IconTarget },
   { href: "/routine", label: "Timetable", hint: "Change your blocks and times", Icon: IconClock },
   { href: "/plan/review", label: "Weekly review", hint: "Score the week every Sunday", Icon: IconBook },

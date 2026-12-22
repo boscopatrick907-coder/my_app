@@ -67,3 +67,5 @@
 .check small { color: var(--muted); font-size: 13px; }
 .warn { margin: 0; font-size: 14px; color: var(--danger); }
 select.input { appearance: auto; }
+
+.tags .focusTag { background: var(--indigo); color: #fff; border-color: var(--indigo); }

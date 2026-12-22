@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MaApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/dye</item>
+        <item name="android:navigationBarColor">@color/cotton</item>
+        <item name="android:windowBackground">@color/dye</item>
+        <item name="android:colorAccent">@color/indigo</item>
+    </style>
+    <style name="Theme.MaApp.Block" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/indigo</item>
+        <item name="android:navigationBarColor">@color/indigo</item>
+        <item name="android:windowBackground">@color/indigo</item>
+    </style>
+</resources>

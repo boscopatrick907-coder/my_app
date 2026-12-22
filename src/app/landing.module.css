@@ -25,8 +25,8 @@
 @keyframes rise { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
 .copy p { margin: 22px 0 0; max-width: 48ch; font-size: clamp(17px, 1.6vw, 19px); color: rgb(255 255 255 / .82); }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.primary { background: var(--accent); border-color: var(--accent); color: var(--indigo-deep); min-height: 50px; padding: 0 24px; font-size: 16px; }
-.primary:hover { background: #e9b95e; border-color: #e9b95e; }
+.primary { background: #fff; border-color: #fff; color: var(--indigo); min-height: 50px; padding: 0 24px; font-size: 16px; }
+.primary:hover { background: #e4e7f4; border-color: #e4e7f4; }
 .ghost { background: transparent; border-color: rgb(255 255 255 / .35); color: #fff; min-height: 50px; padding: 0 22px; font-size: 16px; }
 .ghost:hover { border-color: #fff; }
 
@@ -44,15 +44,14 @@
 }
 .cloth figcaption { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; color: rgb(255 255 255 / .7); }
 
-/* ---------- the cloth's edge: your promises, woven in brass ---------- */
-.band { overflow: hidden; background: var(--indigo-deep); color: var(--accent); border-block: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); padding: 16px 0; }
-.bandTrack { display: flex; width: max-content; }
-@media (prefers-reduced-motion: no-preference) { .bandTrack { animation: run 46s linear infinite; } }
-@keyframes run { to { transform: translateX(-50%); } }
-.bandRun { display: flex; }
+/* ---------- the cloth's edge: your promises ---------- */
+.band { background: var(--indigo-deep); color: #fff; padding: 18px max(20px, 5vw); }
+.bandTrack { display: flex; justify-content: center; }
+.bandRun { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 12px; max-width: 1120px; }
+.bandRun + .bandRun { display: none; }
 .bandRun span {
   display: inline-flex; align-items: center; gap: 26px; padding-right: 26px; white-space: nowrap;
-  font-family: var(--font-display), sans-serif; font-stretch: 112%; font-weight: 800; font-size: clamp(20px, 2.6vw, 32px); line-height: 1;
+  font-family: var(--font-display), sans-serif; font-stretch: 100%; font-weight: 700; font-size: clamp(16px, 1.8vw, 22px); line-height: 1;
 }
 .bandRun span::after { content: ""; width: 11px; height: 11px; border-radius: 2px; transform: rotate(45deg); border: 2px solid currentColor; }
 
@@ -74,7 +73,7 @@
 .mini b::before { content: ""; width: 9px; height: 9px; border-radius: 2px; transform: rotate(45deg); background: var(--c); flex: none; }
 .mini .tick { cursor: default; }
 .tick[data-on]::before { background: var(--accent); border-color: var(--accent); }
-.tick[data-on] svg { opacity: 1; color: var(--indigo-deep); }
+.tick[data-on] svg { opacity: 1; color: #fff; }
 
 .levelDemo { padding: 22px; display: grid; gap: 14px; border-top: 4px solid var(--accent); }
 .levelDemo small { color: var(--muted); font-size: 13px; font-weight: 600; }

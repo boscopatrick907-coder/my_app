@@ -33,7 +33,7 @@ export function Motif({ kind, on, className, tone = "dark" }: { kind: number; on
   );
 }
 
-/** One motif per item; filled (brass) when done. The day's cloth. */
+/** One motif per item; filled white on cloth (indigo on a card) when done. The day's cloth. */
 export function ClothStrip({ items, label }: { items: boolean[]; label: string }) {
   if (!items.length) return null;
   return (
@@ -45,13 +45,12 @@ export function ClothStrip({ items, label }: { items: boolean[]; label: string }
   );
 }
 
-/** The brand mark: a brass lozenge with an indigo heart. */
+/** The brand mark: an indigo-dyed lozenge, open at the heart; takes the text colour. */
 export function Mark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={styles.mark}>
-      <path d="M20 2 38 20 20 38 2 20Z" fill="var(--accent)" />
-      <path d="M20 12 28 20 20 28 12 20Z" fill="var(--indigo-deep)" />
-      <circle cx="20" cy="20" r="2.6" fill="var(--accent)" />
+      <path d="M20 2 38 20 20 38 2 20Z M20 12 12 20 20 28 28 20Z" fill="currentColor" fillRule="evenodd" />
+      <circle cx="20" cy="20" r="2.6" fill="currentColor" />
     </svg>
   );
 }

@@ -4,9 +4,9 @@
 }
 .motif { width: 100%; aspect-ratio: 1; display: block; overflow: visible; }
 .shape, .inner { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 2; transition: fill .35s, stroke .35s; }
-.motif[data-on] .shape { fill: var(--accent); stroke: var(--accent); }
+.motif[data-on] .shape { fill: var(--mark); stroke: var(--mark); }
 .motif[data-on] .inner { fill: var(--indigo); stroke: var(--indigo); }
 .mark { display: block; flex: none; }
 .motif[data-tone="light"] .shape, .motif[data-tone="light"] .inner { stroke: color-mix(in srgb, var(--ink) 22%, var(--line)); }
-.motif[data-tone="light"][data-on] .shape { fill: var(--accent); stroke: var(--accent); }
+.motif[data-tone="light"][data-on] .shape { fill: var(--indigo); stroke: var(--indigo); }
 .motif[data-tone="light"][data-on] .inner { fill: var(--surface); stroke: var(--surface); }

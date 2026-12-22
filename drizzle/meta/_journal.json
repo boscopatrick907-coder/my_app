@@ -22,6 +22,13 @@
       "when": 1797954997143,
       "tag": "0002_identity_and_reading",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797963894193,
+      "tag": "0003_focus_blocks",
+      "breakpoints": true
     }
   ]
 }

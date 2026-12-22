@@ -222,6 +222,7 @@ const blockInput = z
     end: z.string(),
     days: z.number().int().min(1, "Pick at least one day.").max(127),
     tracked: z.boolean(),
+    focus: z.boolean().default(false),
     unit: z.string().trim().max(20).default(""),
     target: z.number().int().min(0).max(100000).nullable().default(null),
   })
@@ -245,6 +246,7 @@ const blockInput = z
       endMin,
       days: b.days,
       tracked: b.tracked,
+      focus: b.focus,
       unit,
       target: unit ? b.target : null,
     };

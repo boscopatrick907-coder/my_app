@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-const APP_ROUTES = ["/today", "/plan", "/money", "/dashboard", "/goals", "/routine", "/more"];
+const APP_ROUTES = ["/today", "/plan", "/money", "/dashboard", "/goals", "/routine", "/more", "/focus"];
 
 /** Optimistic redirects from the session cookie only. Pages still verify the session. */
 export function proxy(request: NextRequest) {
@@ -20,5 +20,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/today/:path*", "/plan/:path*", "/money/:path*", "/dashboard/:path*", "/goals/:path*", "/routine/:path*", "/more/:path*"],
+  matcher: ["/", "/today/:path*", "/plan/:path*", "/money/:path*", "/dashboard/:path*", "/goals/:path*", "/routine/:path*", "/more/:path*", "/focus/:path*"],
 };

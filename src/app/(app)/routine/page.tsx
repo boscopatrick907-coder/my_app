@@ -31,6 +31,7 @@ async function RoutineView() {
         endMin: b.endMin,
         days: b.days,
         tracked: b.tracked,
+        focus: b.focus,
         unit: b.unit,
         target: b.target,
       }))}

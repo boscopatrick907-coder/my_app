@@ -17,6 +17,7 @@ export type Block = {
   endMin: number;
   days: number;
   tracked: boolean;
+  focus: boolean;
   unit: string | null;
   target: number | null;
 };
@@ -84,6 +85,7 @@ export function RoutineBoard({ blocks, todayIndex }: { blocks: Block[]; todayInd
                     <p className={styles.tags}>
                       <span className={styles.area}>{a.name}</span>
                       <span>{describeDays(b.days)}</span>
+                      {b.focus && <span className={styles.focusTag}>Focus</span>}
                       {!b.tracked ? <span>Not ticked</span> : b.unit && <span>Logs {b.unit}{b.target ? ` (target ${b.target})` : ""}</span>}
                     </p>
                   </div>
@@ -112,6 +114,7 @@ function BlockSheet({ block, defaultDay, onClose }: { block?: Block; defaultDay:
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState(block?.days ?? (defaultDay == null ? ALL_WEEKDAYS : 1 << defaultDay));
   const [tracked, setTracked] = useState(block?.tracked ?? true);
+  const [focus, setFocus] = useState(block?.focus ?? false);
   const [logs, setLogs] = useState(!!block?.unit);
   const [confirm, setConfirm] = useState(false);
 
@@ -140,6 +143,7 @@ function BlockSheet({ block, defaultDay, onClose }: { block?: Block; defaultDay:
             end: String(f.get("end")),
             days,
             tracked,
+            focus,
             unit: tracked && logs ? String(f.get("unit") ?? "") : "",
             target: tracked && logs && target ? Math.round(Number(target)) : null,
           };
@@ -204,6 +208,13 @@ function BlockSheet({ block, defaultDay, onClose }: { block?: Block; defaultDay:
           <span>
             <b>Tick it off each day</b>
             <small>Leave off for things like meals and getting ready.</small>
+          </span>
+        </label>
+        <label className={styles.check}>
+          <input type="checkbox" checked={focus} onChange={(e) => setFocus(e.target.checked)} />
+          <span>
+            <b>Focus time</b>
+            <small>The ma_app Android app blocks your distracting apps during this block.</small>
           </span>
         </label>
         {tracked && (

@@ -55,3 +55,6 @@ export const IconDownload = (p: P) => (
 export const IconMore = (p: P) => (
   <svg {...base} {...p}><path d="M12 3 21 12 12 21 3 12Z" /><path d="M12 8.5 15.5 12 12 15.5 8.5 12Z" /></svg>
 );
+export const IconFocus = (p: P) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3" /><circle cx="12" cy="12" r="2" fill="currentColor" /></svg>
+);

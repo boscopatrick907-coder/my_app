@@ -9,8 +9,8 @@
   <rect width="512" height="512" fill="#1b2470"/>
   <rect width="512" height="512" fill="url(#p)"/>
   <g transform="translate(256 256) scale(1)">
-    <path d="M0 -150 150 0 0 150 -150 0Z" fill="#d9a23a"/>
-    <path d="M0 -70 70 0 0 70 -70 0Z" fill="#0b0f38"/>
-    <circle r="20" fill="#d9a23a"/>
+    <path d="M0 -150 150 0 0 150 -150 0Z" fill="#ffffff"/>
+    <path d="M0 -70 70 0 0 70 -70 0Z" fill="#1b2470"/>
+    <circle r="20" fill="#ffffff"/>
   </g>
 </svg>

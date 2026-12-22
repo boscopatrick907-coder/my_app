@@ -1,7 +1,6 @@
 .hero {
   position: relative; overflow: hidden; color: #fff; background: var(--indigo);
   margin: 0 calc(-1 * max(16px, env(safe-area-inset-left)));
-  border-bottom: 6px solid var(--accent);
 }
 .tex {
   position: absolute; inset: 0; opacity: .16;
@@ -14,7 +13,7 @@
 }
 .skyTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .date { margin: 0; font-size: 15px; color: rgb(255 255 255 / .8); font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.dayNo { font-size: 12px; font-weight: 700; color: var(--indigo-deep); background: var(--accent); padding: 2px 8px; border-radius: 4px; }
+.dayNo { font-size: 12px; font-weight: 700; color: var(--indigo); background: var(--mark); padding: 2px 8px; border-radius: 4px; }
 .headline { margin: 10px 0 0; font-size: clamp(40px, 6.6vw, 76px); text-wrap: balance; max-width: 14ch; }
 .dayNav { display: flex; align-items: center; gap: 6px; flex: none; }
 .dayBtn {
@@ -32,7 +31,7 @@
 .heroBottom { display: grid; gap: 16px; }
 @media (min-width: 760px) { .heroBottom { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 32px; } }
 .score { display: flex; align-items: baseline; gap: 12px; }
-.score b { font-size: clamp(72px, 11vw, 116px); color: var(--accent); }
+.score b { font-size: clamp(72px, 11vw, 116px); color: var(--mark); }
 .score b span { font-size: .5em; color: rgb(255 255 255 / .55); }
 .score > span { font-size: 15px; font-weight: 500; color: rgb(255 255 255 / .85); max-width: 9em; line-height: 1.25; }
 
@@ -56,7 +55,7 @@
 .row[data-done] .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .row[data-rest] .title { color: var(--muted); font-weight: 500; }
 .detail { margin: 2px 0 0 18px; color: var(--muted); font-size: 14px; }
-.now { font-size: 12px; font-weight: 700; color: var(--indigo-deep); background: var(--camwood); border-radius: 99px; padding: 1px 9px; text-decoration: none; }
+.now { font-size: 12px; font-weight: 700; color: #fff; background: var(--camwood); border-radius: 99px; padding: 1px 9px; text-decoration: none; }
 .restTag { font-size: 13px; color: var(--muted); padding-right: 4px; }
 
 .counter { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 0 18px; }

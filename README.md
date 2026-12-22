@@ -28,6 +28,20 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
 "Ndop at night", after the indigo royal cloth of the Cameroon Grassfields: white geometric motifs on deep indigo, brass for every kept promise, camwood red for the block happening now. Dark is the only theme. Today's header is a strip of motifs, one per timetable block, that fill in brass as you tick them; the dashboard shows twelve weeks of days as lozenges. Type: Anybody (display, variable width) and Hanken Grotesk. Chart colours are Grassfields hues (bead blue, brass, river blue, camwood red, plum, palm green) in a fixed order, checked for colour-blind separation against the card colour.
 
 
+## Android app and focus blocker
+
+`android/` is a small Kotlin app (no libraries, about 40 KB): the live site in a WebView, plus a focus
+blocker. During timetable blocks marked **Focus time**, or a "Focus now" session, an accessibility
+service sends the apps you chose back to the home screen and shows a block screen instead. A
+30-second wait gives a 5-minute pass. The blocker only reads which app is opening.
+
+- `GET /api/focus` gives the signed-in user's focus blocks; the app copies them on open and every 3 hours.
+- The Focus page (`/focus`) talks to the phone through `window.MaAndroid` (see `Bridge.kt`), and offers
+  the APK download in a browser.
+- Build: `cd android && ./gradlew testReleaseUnitTest assembleRelease`, then copy
+  `app/build/outputs/apk/release/app-release.apk` to `public/download/ma_app.apk`. Signing reads
+  `android/keystore.properties`, which is not in the repo; keep the key safe, since updates must be signed with it.
+
 ## Install it on your phone
 
 ma_app is a progressive web app: it installs from the browser and then opens like any other app, full screen, with its own icon.

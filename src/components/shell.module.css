@@ -6,7 +6,7 @@
   background: var(--indigo-deep); color: #fff;
   padding: 28px 30px 20px 16px; flex-direction: column; gap: 28px;
 }
-.railEdge { position: absolute; inset: 0 0 0 auto; width: 14px; background-size: 36px 36px; opacity: .55; border-left: 2px solid var(--accent); }
+.railEdge { position: absolute; inset: 0 0 0 auto; width: 14px; background-size: 36px 36px; opacity: .55; }
 .wordmark {
   font-family: var(--font-display), sans-serif; font-stretch: 125%; font-weight: 800;
   font-size: 24px; letter-spacing: -0.02em; color: #fff; text-decoration: none; padding: 0 12px;
@@ -19,8 +19,8 @@
 }
 .railLink svg { width: 20px; height: 20px; }
 .railLink:hover { background: rgb(255 255 255 / .07); color: #fff; }
-.railLink[aria-current="page"] { background: rgb(255 255 255 / .1); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
-.railLink[aria-current="page"] svg { color: var(--accent); }
+.railLink[aria-current="page"] { background: rgb(255 255 255 / .1); color: #fff; box-shadow: inset 3px 0 0 var(--mark); }
+.railLink[aria-current="page"] svg { color: var(--mark); }
 .railFoot { margin-top: auto; display: grid; gap: 8px; padding: 0 4px; }
 .who { padding: 0 8px; font-size: 14px; color: rgb(255 255 255 / .7); line-height: 1.35; }
 .who b { display: block; color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

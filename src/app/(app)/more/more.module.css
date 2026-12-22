@@ -8,14 +8,14 @@
 }
 .row + .row { border-top: 1px solid var(--line); }
 .row:active { background: var(--surface-2); }
-.icon { width: 40px; height: 40px; border-radius: var(--radius); background: var(--surface-2); display: grid; place-items: center; color: var(--accent-ink); }
+.icon { width: 40px; height: 40px; border-radius: var(--radius); background: var(--surface-2); display: grid; place-items: center; color: var(--indigo); }
 .icon svg { width: 20px; height: 20px; }
 .text { display: grid; gap: 1px; }
 .text b { font-weight: 600; font-size: 16px; }
 .text small { color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chev { width: 18px; height: 18px; color: var(--muted); }
-.account { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
-.who { display: grid; line-height: 1.35; }
+.account { color: var(--indigo); display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.who { display: grid; line-height: 1.35; color: var(--ink); }
 .who b { font-weight: 600; }
 .who span { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
