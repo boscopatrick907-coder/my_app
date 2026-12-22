@@ -5,15 +5,14 @@
 .sky {
   position: relative; overflow: hidden; color: #fff; background: var(--indigo);
   padding: calc(env(safe-area-inset-top) + 28px) max(20px, 5vw) 40px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 6px solid var(--accent);
 }
-.tex { position: absolute; inset: 0; opacity: .22; -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 100%); mask-image: linear-gradient(180deg, transparent 20%, #000 100%); }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display), sans-serif; font-weight: 900; font-size: 28px; text-transform: uppercase; line-height: 1; color: #fff; text-decoration: none; position: relative; }
-.headline { position: relative; margin: 36px 0 0; font-size: clamp(56px, 8vw, 120px); max-width: 9ch; }
-.headline span { color: var(--accent); }
+.tex { position: absolute; inset: 0; opacity: .12; -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 100%); mask-image: linear-gradient(180deg, transparent 20%, #000 100%); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display), sans-serif; font-stretch: 125%; font-weight: 800; font-size: 22px; color: #fff; text-decoration: none; position: relative; }
+.headline { position: relative; margin: 36px 0 0; font-size: clamp(34px, 6vw, 56px); font-weight: 800; max-width: 12ch; }
 .lede { position: relative; margin: 14px 0 0; color: rgb(255 255 255 / .78); max-width: 34ch; font-size: 17px; }
 .panel { padding: 32px max(20px, 5vw) calc(40px + env(safe-area-inset-bottom)); display: grid; align-content: start; }
-.panel h2 { font-size: 40px; font-weight: 900; text-transform: uppercase; line-height: .95; margin: 0 0 8px; }
+.panel h2 { font-size: 28px; font-weight: 800; margin: 0 0 6px; }
 .panel > p { margin: 0 0 24px; color: var(--muted); }
 .form { display: grid; gap: 16px; max-width: 400px; }
 .switch { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
@@ -22,7 +21,7 @@
 @media (min-width: 900px) {
   .page { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .sky { display: flex; flex-direction: column; padding: 48px 56px; min-height: 100dvh; }
-  .sky { border-bottom: 0; border-right: 1px solid var(--line); }
+  .sky { border-bottom: 0; border-right: 6px solid var(--accent); }
   .headline { margin-top: 18vh; }
   .panel { align-content: center; padding: 48px 64px; }
 }

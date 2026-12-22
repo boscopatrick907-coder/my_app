@@ -25,7 +25,7 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
 
 ### Design
 
-"Night session": dark only. Near-black track (#0B0D09), one neon lime (#D4FF3A) for everything you kept, huge condensed headlines in Big Shoulders with Hanken Grotesk for text, pill buttons and round ticks that light up. Today's header is a timing bar, one segment per block; the dashboard shows twelve weeks of days as lights. Chart colours keep a fixed order and are checked for colour-blind separation against the card colour.
+"Ndop at night", after the indigo royal cloth of the Cameroon Grassfields: white geometric motifs on deep indigo, brass for every kept promise, camwood red for the block happening now. Dark is the only theme. Today's header is a strip of motifs, one per timetable block, that fill in brass as you tick them; the dashboard shows twelve weeks of days as lozenges. Type: Anybody (display, variable width) and Hanken Grotesk. Chart colours are Grassfields hues (bead blue, brass, river blue, camwood red, plum, palm green) in a fixed order, checked for colour-blind separation against the card colour.
 
 ## Stack
 

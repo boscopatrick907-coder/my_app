@@ -61,7 +61,7 @@
 .presets .btn { color: var(--muted); }
 
 .check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--indigo); flex: none; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .check span { display: grid; }
 .check b { font-weight: 600; font-size: 15px; }
 .check small { color: var(--muted); font-size: 13px; }

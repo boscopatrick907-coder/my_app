@@ -111,7 +111,7 @@ export function TodayBoard(props: {
                 {done}
                 <span>/{tracked.length}</span>
               </b>
-              <span>{tracked.length ? `${Math.round(ratio * 100)}% of the day done` : "Rest day"}</span>
+              <span>{tracked.length ? `${Math.round(ratio * 100)}% of the day woven` : "Rest day"}</span>
             </div>
             <ClothStrip items={tracked.map((b) => b.done)} label={`${done} of ${tracked.length} timetable blocks ticked`} />
           </div>

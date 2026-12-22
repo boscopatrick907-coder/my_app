@@ -1,28 +1,57 @@
 import styles from "./ndop.module.css";
 
-/** A single light: a ring when off, lit lime when on. Used for levels and kept days. */
-export function Motif({ on, className }: { kind?: number; on: boolean; className?: string; tone?: "dark" | "light" }) {
-  return <span className={`${styles.light} ${className ?? ""}`} data-on={on || undefined} aria-hidden="true" />;
+/** The four ndop motifs used for days and blocks: lozenge, ring, star, ladder. */
+export function Motif({ kind, on, className, tone = "dark" }: { kind: number; on: boolean; className?: string; tone?: "dark" | "light" }) {
+  const k = ((kind % 4) + 4) % 4;
+  return (
+    <svg viewBox="0 0 40 40" className={`${styles.motif} ${className ?? ""}`} data-on={on || undefined} data-tone={tone} aria-hidden="true">
+      {k === 0 && (
+        <>
+          <path className={styles.shape} d="M20 3 37 20 20 37 3 20Z" />
+          <path className={styles.inner} d="M20 13 27 20 20 27 13 20Z" />
+        </>
+      )}
+      {k === 1 && (
+        <>
+          <circle className={styles.shape} cx="20" cy="20" r="16" />
+          <circle className={styles.inner} cx="20" cy="20" r="6" />
+        </>
+      )}
+      {k === 2 && (
+        <>
+          <path className={styles.shape} d="M20 4 25 15 36 20 25 25 20 36 15 25 4 20 15 15Z" />
+          <circle className={styles.inner} cx="20" cy="20" r="3.5" />
+        </>
+      )}
+      {k === 3 && (
+        <>
+          <rect className={styles.shape} x="6" y="6" width="28" height="28" rx="3" />
+          <path className={styles.inner} d="M6 14h28M6 20h28M6 26h28" />
+        </>
+      )}
+    </svg>
+  );
 }
 
-/** One segment per timetable block, lit when done: the day as a timing bar. */
+/** One motif per item; filled (brass) when done. The day's cloth. */
 export function ClothStrip({ items, label }: { items: boolean[]; label: string }) {
   if (!items.length) return null;
   return (
-    <div className={styles.strip} role="img" aria-label={label}>
+    <div className={styles.strip} role="img" aria-label={label} style={{ "--n": items.length } as React.CSSProperties}>
       {items.map((on, i) => (
-        <span key={i} className={styles.seg} data-on={on || undefined} style={{ "--i": i } as React.CSSProperties} />
+        <Motif key={i} kind={i} on={on} />
       ))}
     </div>
   );
 }
 
-/** The brand mark: a lime disc cut by a dark stripe. */
+/** The brand mark: a brass lozenge with an indigo heart. */
 export function Mark({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={styles.mark}>
-      <circle cx="20" cy="20" r="19" fill="var(--accent)" />
-      <path d="M9 31 31 9" stroke="var(--indigo-deep)" strokeWidth="7" strokeLinecap="round" />
+      <path d="M20 2 38 20 20 38 2 20Z" fill="var(--accent)" />
+      <path d="M20 12 28 20 20 28 12 20Z" fill="var(--indigo-deep)" />
+      <circle cx="20" cy="20" r="2.6" fill="var(--accent)" />
     </svg>
   );
 }
