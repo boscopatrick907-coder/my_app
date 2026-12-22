@@ -65,3 +65,11 @@
   .topbar, .tabbar { display: none; }
   .main { margin-left: var(--rail); padding: 0 40px 64px; }
 }
+
+.update {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 16px 0 12px; padding: 10px 12px 10px 16px; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--line);
+}
+.update span { font-size: 14.5px; }
+.update b { margin-right: 6px; }

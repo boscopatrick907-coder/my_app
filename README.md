@@ -39,7 +39,8 @@ service sends the apps you chose back to the home screen and shows a block scree
 - The Focus page (`/focus`) talks to the phone through `window.MaAndroid` (see `Bridge.kt`), and offers
   the APK download in a browser.
 - Build: `cd android && ./gradlew testReleaseUnitTest assembleRelease`, then copy
-  `app/build/outputs/apk/release/app-release.apk` to `public/download/ma_app.apk`. Signing reads
+  `app/build/outputs/apk/release/app-release.apk` to `public/download/ma_app.apk` and raise `versionCode`
+  in `public/download/version.json` to match: the app shows an **Update** button when that number is newer than its own. Signing reads
   `android/keystore.properties`, which is not in the repo; keep the key safe, since updates must be signed with it.
 
 ## Install it on your phone

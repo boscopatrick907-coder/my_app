@@ -52,6 +52,10 @@ class MainActivity : Activity() {
                 CookieManager.getInstance().flush()
             }
         }
+        // Files (like an APK) go to the phone's browser, which knows how to download them.
+        web.setDownloadListener { url, _, _, _, _ ->
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        }
         setContentView(web)
 
         if (android.os.Build.VERSION.SDK_INT >= 33) {

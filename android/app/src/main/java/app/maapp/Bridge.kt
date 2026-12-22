@@ -24,6 +24,16 @@ class Bridge(private val activity: MainActivity) {
     fun version(): String = BuildConfig.VERSION_NAME
 
     @JavascriptInterface
+    fun versionCode(): Int = BuildConfig.VERSION_CODE
+
+    /** Downloads the latest APK from the site and opens Android's "Update" prompt. */
+    @JavascriptInterface
+    fun updateApp() {
+        if (!trusted()) return
+        activity.runOnUiThread { Updater.start(activity) }
+    }
+
+    @JavascriptInterface
     fun status(): String {
         if (!trusted()) return "{}"
         val active = Focus.active(ctx)

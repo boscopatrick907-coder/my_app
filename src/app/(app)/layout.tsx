@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { RailNav, SignOutButton, TabBar } from "@/components/nav";
 import { Mark } from "@/components/ndop";
+import { AppUpdate } from "@/components/app-update";
 import { InstallButton } from "@/components/pwa";
 import styles from "@/components/shell.module.css";
 import { getUser } from "@/lib/session";
@@ -45,7 +46,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <InstallButton compact />
       </header>
       <main className={styles.main}>
-        <div className={styles.inner}>{children}</div>
+        <div className={styles.inner}>
+          <AppUpdate />
+          {children}
+        </div>
       </main>
       <TabBar />
     </div>
