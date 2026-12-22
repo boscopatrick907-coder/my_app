@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { areaLevel, book, checkin, expense, habit, habitCheck, journal, monthPlan, routineBlock, userPlan, weekPlan, weekScore } from "@/db/schema";
 import { addDays, isDay, nowIn, runsOn, weekStart } from "@/lib/dates";
-import { LIFE_AREA_IDS, WEEKS_TO_LEVEL_UP } from "@/lib/plan";
+import { LIFE_AREA_IDS, WEEKS_TO_LEVEL_UP, lifeArea as lifeAreaInfo } from "@/lib/plan";
 import { getAreaStatus } from "@/lib/plan-queries";
 import { fail, run } from "@/lib/run-action";
 import { getTz } from "@/lib/session";
@@ -238,11 +238,43 @@ export async function markNoSpending(d: string) {
 
 /* ---------- books ---------- */
 
-export async function addBook(input: { title: string; author: string; area: string }) {
+const readingInput = z.object({
+  title: text(160, "Title"),
+  author: z.string().trim().max(120),
+  area: lifeArea,
+  kind: z.enum(["book", "article", "paper", "talk"]),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((u) => u === "" || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(u), "Paste a full link that starts with https://"),
+  note: z.string().trim().max(160).default(""),
+});
+
+export async function addBook(input: z.input<typeof readingInput>) {
   return run(async (userId) => {
-    const b = z.object({ title: text(160, "Title"), author: z.string().trim().max(120), area: lifeArea }).parse(input);
+    const b = readingInput.parse(input);
     const [{ last }] = await db.select({ last: max(book.position) }).from(book).where(eq(book.userId, userId));
-    await db.insert(book).values({ ...b, userId, position: (last ?? 0) + 1 });
+    await db.insert(book).values({ ...b, url: b.url || null, userId, position: (last ?? 0) + 1 });
+  });
+}
+
+export async function updateBook(id: string, input: z.input<typeof readingInput>) {
+  return run(async (userId) => {
+    uuid.parse(id);
+    const b = readingInput.parse(input);
+    await db
+      .update(book)
+      .set({ ...b, url: b.url || null })
+      .where(and(eq(book.id, id), eq(book.userId, userId)));
+  });
+}
+
+export async function saveTakeaway(id: string, takeaway: string) {
+  return run(async (userId) => {
+    uuid.parse(id);
+    const t = z.string().trim().max(600, "Keep it to a few sentences.").parse(takeaway);
+    await db.update(book).set({ takeaway: t }).where(and(eq(book.id, id), eq(book.userId, userId)));
   });
 }
 
@@ -250,9 +282,14 @@ export async function setBookStatus(id: string, status: "todo" | "reading" | "do
   return run(async (userId) => {
     uuid.parse(id);
     const s = z.enum(["todo", "reading", "done"]).parse(status);
-    if (s === "reading") {
-      // One book at a time: the one you were reading goes back on the list.
-      await db.update(book).set({ status: "todo" }).where(and(eq(book.userId, userId), eq(book.status, "reading")));
+    const [item] = await db.select({ kind: book.kind }).from(book).where(and(eq(book.id, id), eq(book.userId, userId)));
+    if (!item) return fail("That item is no longer on your list.");
+    if (s === "reading" && item.kind === "book") {
+      // One book at a time: the one you were reading goes back on the list. Articles and papers don't count.
+      await db
+        .update(book)
+        .set({ status: "todo" })
+        .where(and(eq(book.userId, userId), eq(book.status, "reading"), eq(book.kind, "book")));
     }
     await db
       .update(book)
@@ -265,5 +302,29 @@ export async function deleteBook(id: string) {
   return run(async (userId) => {
     uuid.parse(id);
     await db.delete(book).where(and(eq(book.id, id), eq(book.userId, userId)));
+  });
+}
+
+/* ---------- your own identity and level criteria ---------- */
+
+const areaInput = z.object({
+  identity: z.string().trim().max(200, "Keep it to one sentence."),
+  criteria: z.array(z.string().trim().max(200, "Keep each level to one sentence.")).length(4),
+});
+
+/** Saves your wording. Anything left empty, or the same as the plan's, follows the plan. */
+export async function saveAreaDefinition(area: string, input: z.input<typeof areaInput>) {
+  return run(async (userId) => {
+    lifeArea.parse(area);
+    const d = areaInput.parse(input);
+    const def = lifeAreaInfo(area);
+    const identity = d.identity === def.identity ? "" : d.identity;
+    const criteria = d.criteria.map((c, i) => (c === def.levels[i] ? "" : c));
+    const res = await db
+      .update(areaLevel)
+      .set({ identity, criteria: criteria.some(Boolean) ? criteria : [] })
+      .where(and(eq(areaLevel.userId, userId), eq(areaLevel.area, area)))
+      .returning({ area: areaLevel.area });
+    if (!res.length) return fail("Open the Plan page once, then try again.");
   });
 }

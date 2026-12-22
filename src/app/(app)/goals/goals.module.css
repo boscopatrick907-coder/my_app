@@ -65,7 +65,7 @@
   width: 72px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
   text-align: center; font-weight: 600; font-size: 16px;
 }
-.stepInput:focus { outline: 2px solid var(--dawn); outline-offset: 0; border-color: transparent; }
+.stepInput:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 
 /* steps */
 .steps { list-style: none; margin: 0 0 8px; padding: 0; display: grid; }
@@ -80,7 +80,7 @@
 .box svg { width: 14px; height: 14px; opacity: 0; }
 .step input:checked + .box { background: var(--ink); border-color: var(--ink); }
 .step input:checked + .box svg { opacity: 1; }
-.step input:focus-visible + .box { outline: 2px solid var(--dawn); outline-offset: 2px; }
+.step input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
 .step[data-done] label > span:last-child { color: var(--muted); text-decoration: line-through; }
 .delStep { opacity: 0; width: 36px; height: 36px; }
 .step:hover .delStep, .delStep:focus-visible { opacity: 1; }
@@ -99,6 +99,6 @@
   .three { grid-template-columns: 1fr 1fr; }
   .three > :first-child { grid-column: 1 / -1; }
 }
-.fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 14px; margin: 0; }
+.fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; margin: 0; }
 .fieldset legend { padding: 0 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
 select.input { appearance: auto; }

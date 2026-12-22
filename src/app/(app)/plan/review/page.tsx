@@ -49,7 +49,7 @@ async function ReviewView({ searchParams }: { searchParams: PageProps<"/plan/rev
       review={review}
       areas={status.map((s) => {
         const m = mins.get(s.id);
-        return { id: s.id, level: s.level, canLevelUp: s.canLevelUp, metInARow: s.metInARow, minPct: m && m.due ? Math.round((m.done / m.due) * 100) : null };
+        return { id: s.id, level: s.level, criteria: s.criteria, identity: s.identity, canLevelUp: s.canLevelUp, metInARow: s.metInARow, minPct: m && m.due ? Math.round((m.done / m.due) * 100) : null };
       })}
       history={{
         weeks: weeks.map((w) => ({ week: w, label: formatDay(w, { day: "numeric", month: "short" }) })),

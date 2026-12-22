@@ -3,27 +3,24 @@
 .rail {
   display: none;
   position: fixed; inset: 0 auto 0 0; width: var(--rail);
-  background: var(--night); color: #fff;
-  padding: 28px 16px 20px; flex-direction: column; gap: 28px;
+  background: var(--indigo-deep); color: #fff;
+  padding: 28px 30px 20px 16px; flex-direction: column; gap: 28px;
 }
+.railEdge { position: absolute; inset: 0 0 0 auto; width: 14px; background-size: 36px 36px; opacity: .55; border-left: 2px solid var(--accent); }
 .wordmark {
   font-family: var(--font-display), sans-serif; font-stretch: 125%; font-weight: 800;
   font-size: 24px; letter-spacing: -0.02em; color: #fff; text-decoration: none; padding: 0 12px;
   display: flex; align-items: center; gap: 10px;
 }
-.wordmark i {
-  width: 22px; height: 11px; border-radius: 22px 22px 0 0; background: var(--dawn); display: block;
-  box-shadow: 0 0 18px rgb(255 138 61 / .55);
-}
 .railNav { display: grid; gap: 4px; }
 .railLink {
-  display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px;
+  display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 6px;
   color: rgb(255 255 255 / .72); text-decoration: none; font-weight: 600; font-size: 15px;
 }
 .railLink svg { width: 20px; height: 20px; }
 .railLink:hover { background: rgb(255 255 255 / .07); color: #fff; }
-.railLink[aria-current="page"] { background: rgb(255 255 255 / .12); color: #fff; }
-.railLink[aria-current="page"] svg { color: var(--dawn); }
+.railLink[aria-current="page"] { background: rgb(255 255 255 / .1); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+.railLink[aria-current="page"] svg { color: var(--accent); }
 .railFoot { margin-top: auto; display: grid; gap: 8px; padding: 0 4px; }
 .who { padding: 0 8px; font-size: 14px; color: rgb(255 255 255 / .7); line-height: 1.35; }
 .who b { display: block; color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -35,7 +32,7 @@
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
-  background: var(--night); color: #fff;
+  background: var(--indigo-deep); color: #fff;
   padding: calc(env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
 }
 .topbar .wordmark { padding: 0; font-size: 20px; }
@@ -61,7 +58,7 @@
 }
 .tab svg { width: 22px; height: 22px; }
 .tab[aria-current="page"] { color: var(--ink); }
-.tab[aria-current="page"] svg { color: var(--dawn-ink); }
+.tab[aria-current="page"] svg { color: var(--accent-ink); }
 
 @media (min-width: 960px) {
   .rail { display: flex; }

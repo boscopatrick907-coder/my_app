@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Donut } from "@/components/donut";
+import { Mark, Motif } from "@/components/ndop";
 import { AREAS } from "@/lib/areas";
 import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "ma_app: own your mornings, then your year" },
-  description: "Tick your timetable each day, set goals that measure themselves, and see where your week goes.",
+  title: { absolute: "ma_app: become who you keep promising to be" },
+  description: "Your timetable, eight life areas with levels you earn, your reading and your goals, woven into one daily cloth.",
 };
 
 const SAMPLE_DAY: { time: string; label: string; color: string; done: boolean }[] = [
@@ -15,10 +16,9 @@ const SAMPLE_DAY: { time: string; label: string; color: string; done: boolean }[
   { time: "04:20", label: "Push-ups, 30", color: "var(--series-4)", done: true },
   { time: "04:30", label: "Study", color: "var(--series-3)", done: false },
 ];
-const SAMPLE_GOAL: { label: string; value: number; target: number }[] = [
-  { label: "Applications sent", value: 24, target: 60 },
-  { label: "Interviews", value: 2, target: 5 },
-];
+const SAMPLE_LEVELS = ["Foundation", "Consistent", "Strong", "Mastery"];
+/** The hero cloth: 42 motifs, the first 23 kept. */
+const CLOTH = Array.from({ length: 42 }, (_, i) => i < 23);
 const SAMPLE_WEEK_MIN = [450, 400, 3460, 470, 300, 1020];
 
 // Signed-in visitors never see this page: the proxy sends them to /today.
@@ -26,48 +26,41 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <svg className={styles.art} viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs>
-            <radialGradient id="ld-sun">
-              <stop offset="0" stopColor="#fff3c9" />
-              <stop offset=".55" stopColor="#ffc13d" />
-              <stop offset="1" stopColor="#ff8a3d" />
-            </radialGradient>
-            <radialGradient id="ld-glow">
-              <stop offset="0" stopColor="#ff9d4d" stopOpacity=".6" />
-              <stop offset="1" stopColor="#ff9d4d" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <g className={styles.sun}>
-            <circle cx="700" cy="520" r="300" fill="url(#ld-glow)" />
-            <circle cx="700" cy="520" r="84" fill="url(#ld-sun)" />
-          </g>
-          <path d="M0 520 C160 486 300 508 440 482 S700 460 860 494 S1080 474 1200 498 V600 H0Z" fill="#2c2568" />
-          <path d="M0 560 C180 540 360 556 540 544 S860 530 1020 552 S1160 542 1200 548 V600 H0Z" fill="#0f1230" />
-        </svg>
+        <div className={`ndop-texture ${styles.tex}`} aria-hidden="true" />
         <nav className={styles.nav}>
           <span className={styles.brand}>
-            <i aria-hidden="true" />
+            <Mark size={24} />
             ma_app
           </span>
           <Link href="/sign-in" className={styles.signIn}>
             Sign in
           </Link>
         </nav>
-        <div className={styles.copy}>
-          <h1 className="display">Own your mornings. Then your year.</h1>
-          <p>
-            ma_app holds your timetable, from the 04:00 alarm to lights out at 22:00. Tick each block as you do it, and your goals and charts
-            update on their own.
-          </p>
-          <div className={styles.ctas}>
-            <Link href="/sign-up" className={`btn ${styles.primary}`}>
-              Create my account
-            </Link>
-            <Link href="/sign-in" className={`btn ${styles.ghost}`}>
-              I have an account
-            </Link>
+        <div className={styles.heroGrid}>
+          <div className={styles.copy}>
+            <h1 className="display">Become who you keep promising to be.</h1>
+            <p>
+              Write who you&apos;re becoming in each area of your life, then prove it every day: your timetable from the 04:00 alarm, small daily
+              minimums, levels you earn four weeks at a time, and the books and papers that shape you.
+            </p>
+            <div className={styles.ctas}>
+              <Link href="/sign-up" className={`btn ${styles.primary}`}>
+                Create my account
+              </Link>
+              <Link href="/sign-in" className={`btn ${styles.ghost}`}>
+                I have an account
+              </Link>
+            </div>
           </div>
+          <figure className={styles.cloth} aria-label="A cloth of 42 days, 23 of them kept">
+            {CLOTH.map((on, i) => (
+              <span key={i} className={styles.cell} style={{ "--i": i } as React.CSSProperties}>
+                <Motif kind={i * 7 + Math.floor(i / 6)} on={false} />
+                {on && <Motif kind={i * 7 + Math.floor(i / 6)} on className={styles.kept} />}
+              </span>
+            ))}
+            <figcaption>Every kept day adds a motif to your cloth.</figcaption>
+          </figure>
         </div>
       </header>
 
@@ -94,28 +87,26 @@ export default function Home() {
 
         <section className={styles.feature}>
           <div className={styles.text}>
-            <h2 className="display">Goals that measure themselves</h2>
+            <h2 className="display">Levels you earn, in your own words</h2>
             <p>
-              Link a goal to your timetable: study sessions, pages read and good days count up from your ticks. Clients signed or applications sent,
-              you update in one tap.
+              Eight areas, from body and studies to money and relationships. Each has who you&apos;re becoming and four levels. Prove a level four
+              Sundays in a row and you move up. Rewrite any of it so it fits your life.
             </p>
           </div>
-          <div className={`card ${styles.goalDemo}`}>
-            <small>Example goal</small>
-            <b className="display">Land a remote internship</b>
-            {SAMPLE_GOAL.map((m) => (
-              <div key={m.label} className={styles.measure}>
-                <span>
-                  {m.label}
-                  <em className="num">
-                    {m.value} / {m.target}
-                  </em>
+          <div className={`card ${styles.levelDemo}`}>
+            <small>Mission and coding</small>
+            <b>I build real things with AI and code, and I ship them.</b>
+            <div className={styles.levelRow}>
+              {SAMPLE_LEVELS.map((l, i) => (
+                <span key={l} data-on={i < 2 || undefined}>
+                  <Motif kind={0} on={i < 2} tone="light" />
+                  {l}
                 </span>
-                <div>
-                  <i style={{ width: `${(m.value / m.target) * 100}%` }} />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
+            <p>
+              <span>Level 2, proved 3 of 4 weeks:</span> Portfolio online; comfortable with Git, JavaScript and Python
+            </p>
           </div>
         </section>
 
@@ -143,9 +134,9 @@ export default function Home() {
 
       <footer className={styles.footer}>
         <Link href="/sign-up" className="btn btn-primary">
-          Start tomorrow at 04:00
+          Start weaving tomorrow at 04:00
         </Link>
-        <p>Free. Your timetable and goals stay in your own account.</p>
+        <p>Free. Your plan, your words and your numbers stay in your own account.</p>
       </footer>
     </div>
   );

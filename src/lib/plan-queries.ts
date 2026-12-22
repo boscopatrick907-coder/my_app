@@ -206,6 +206,11 @@ export async function getJournal(userId: string, day: string) {
 export type AreaStatus = {
   id: string;
   level: number;
+  /** Who you're becoming here: your own words, or the plan's. */
+  identity: string;
+  /** Criteria for levels 1–4: your own words where you wrote them, else the plan's. */
+  criteria: string[];
+  customized: boolean;
   sinceWeek: string;
   /** Weeks in a row (ending this week or last week) that met the current level's criteria. */
   metInARow: number;
@@ -240,9 +245,13 @@ export async function getAreaStatus(userId: string, today: string): Promise<Area
       }
     }
     const scored = mine.filter((s) => s.week <= thisWeek);
+    const own = lv?.criteria ?? [];
     return {
       id: a.id,
       level,
+      identity: lv?.identity || a.identity,
+      criteria: a.levels.map((d, i) => own[i]?.trim() || d),
+      customized: !!lv?.identity || own.some((c) => c?.trim()),
       sinceWeek: since,
       metInARow,
       canLevelUp: level < 4 && metInARow >= WEEKS_TO_LEVEL_UP,

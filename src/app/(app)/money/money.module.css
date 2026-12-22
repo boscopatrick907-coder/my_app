@@ -1,7 +1,7 @@
 .head { padding: 28px 0 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .head h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); font-weight: 800; }
 .head p { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
-.monthNav { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+.monthNav { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
 .monthNav b { font-size: 15px; min-width: 8.5em; text-align: center; }
 .monthNav [data-disabled] { opacity: .3; }
 
@@ -19,7 +19,7 @@
 .amount input { padding-right: 58px; font-variant-numeric: tabular-nums; font-weight: 600; width: 100%; }
 .amount span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; font-weight: 600; pointer-events: none; }
 
-.summary { background: var(--night); color: #fff; border-radius: var(--radius-lg); padding: 20px; display: grid; gap: 18px; }
+.summary { background: var(--indigo); color: #fff; border-radius: var(--radius-lg); padding: 20px; display: grid; gap: 18px; }
 .kpis { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (min-width: 640px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .kpis dt { font-size: 13px; color: rgb(255 255 255 / .7); }
@@ -27,13 +27,13 @@
 .kpis dd small { font-family: var(--font-body), sans-serif; font-stretch: 100%; font-size: 12.5px; font-weight: 600; color: rgb(255 255 255 / .65); }
 .kpis dd small[data-ok] { color: #7ee2a0; }
 
-.budget, .budgetForm { background: rgb(255 255 255 / .07); border-radius: 14px; padding: 12px 14px; }
+.budget, .budgetForm { background: rgb(255 255 255 / .07); border-radius: 10px; padding: 12px 14px; }
 .budgetHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: rgb(255 255 255 / .8); }
 .budgetHead b { color: #fff; }
 .budgetHead :global(.btn) { color: rgb(255 255 255 / .8); }
 .budgetHead :global(.btn:hover) { background: rgb(255 255 255 / .1); color: #fff; }
 .bar { height: 10px; border-radius: 5px; background: rgb(255 255 255 / .14); margin-top: 8px; overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 5px; background: var(--dawn); }
+.bar i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
 .bar[data-over] i { background: #ff6b6b; }
 .budgetText { margin: 6px 0 0; font-size: 13.5px; color: rgb(255 255 255 / .8); }
 .budgetText[data-over] { color: #ff9a9a; font-weight: 600; }
@@ -47,7 +47,7 @@
 .list h2 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
 .day { margin-top: 14px; }
 .day h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.day ul { list-style: none; margin: 0; padding: 0 4px 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.day ul { list-style: none; margin: 0; padding: 0 4px 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .day li { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--line); }
 .day li:first-child { border-top: 0; }
 .kindTag { font-size: 12px; font-weight: 700; color: var(--muted); }
@@ -57,7 +57,7 @@
 .day li[data-kind="received"] b, .day li[data-kind="saved"] b { color: var(--good); }
 .day :global(.icon-btn) { width: 36px; height: 36px; }
 .day :global(.icon-btn) svg { width: 16px; height: 16px; }
-.empty { color: var(--muted); padding: 20px; border: 1px dashed var(--line); border-radius: 16px; margin: 0; }
+.empty { color: var(--muted); padding: 20px; border: 1px dashed var(--line); border-radius: var(--radius-lg); margin: 0; }
 @media (max-width: 440px) {
   .day li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; padding: 6px 0; }
   .kindTag { grid-column: 1; grid-row: 2; }

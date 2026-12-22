@@ -230,6 +230,10 @@ export const areaLevel = pgTable(
     level: integer("level").default(1).notNull(),
     /** Monday of the first week that counts towards the next level. */
     sinceWeek: date("since_week", { mode: "string" }).notNull(),
+    /** "Who I'm becoming" in this area; empty = the plan's default. */
+    identity: text("identity").default("").notNull(),
+    /** Your own wording of levels 1–4; empty entries fall back to the plan's. */
+    criteria: text("criteria").array().default([]).notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.area] })],
@@ -356,7 +360,7 @@ export const expense = pgTable(
   (t) => [index("expense_user_day_idx").on(t.userId, t.day)],
 );
 
-/** Reading list, in reading order. status: "todo" | "reading" | "done". */
+/** Reading list, in reading order. kind: "book" | "article" | "paper" | "talk". status: "todo" | "reading" | "done". */
 export const book = pgTable(
   "book",
   {
@@ -368,8 +372,12 @@ export const book = pgTable(
     title: text("title").notNull(),
     author: text("author").default("").notNull(),
     area: text("area").notNull(),
+    kind: text("kind").default("book").notNull(),
+    url: text("url"),
     note: text("note").default("").notNull(),
     status: text("status").default("todo").notNull(),
+    /** One thing to keep from it, written when you finish. */
+    takeaway: text("takeaway").default("").notNull(),
     doneOn: date("done_on", { mode: "string" }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

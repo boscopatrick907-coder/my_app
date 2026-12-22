@@ -38,7 +38,17 @@ async function PlanView() {
         const w = week.get(s.id);
         return { ...s, weekPct: w && w.due ? Math.round((w.done / w.due) * 100) : null };
       })}
-      books={books.map((b) => ({ id: b.id, title: b.title, author: b.author, area: b.area, note: b.note, status: b.status as "todo" | "reading" | "done" }))}
+      books={books.map((b) => ({
+        id: b.id,
+        title: b.title,
+        author: b.author,
+        area: b.area,
+        note: b.note,
+        kind: b.kind as "book" | "article" | "paper" | "talk",
+        url: b.url,
+        takeaway: b.takeaway,
+        status: b.status as "todo" | "reading" | "done",
+      }))}
       habits={habits.map((h) => ({ id: h.id, area: h.area, title: h.title, cadence: h.cadence as "day" | "week", target: h.target, auto: h.auto, linked: !!h.blockId }))}
     />
   );

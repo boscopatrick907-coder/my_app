@@ -8,7 +8,7 @@ import { LEVELS, LIFE_AREAS, WEEKS_TO_LEVEL_UP, lifeArea } from "@/lib/plan";
 import { useSubmit } from "@/lib/use-submit";
 import styles from "./review.module.css";
 
-type AreaView = { id: string; level: number; canLevelUp: boolean; metInARow: number; minPct: number | null };
+type AreaView = { id: string; level: number; criteria: string[]; identity: string; canLevelUp: boolean; metInARow: number; minPct: number | null };
 type Review = {
   scores: Record<string, { score: number; met: boolean }>;
   prev: Record<string, number>;
@@ -147,7 +147,7 @@ function WeekForm({ week, review, areas, focus }: { week: string; review: Review
                     }}
                   />
                   <span>
-                    I met level {st.level} this week: <b>{a.levels[st.level - 1]}</b>
+                    I proved level {st.level} this week: <b>{st.criteria[st.level - 1]}</b>
                   </span>
                 </label>
               </li>
@@ -287,7 +287,7 @@ function MonthCheck({ areas, month }: { areas: AreaView[]; month: { month: strin
               {ready.map((a) => (
                 <li key={a.id}>
                   <span>
-                    <b>{lifeArea(a.id).name}</b> met level {a.level} for {a.metInARow} weeks in a row
+                    <b>{lifeArea(a.id).name}</b> proved level {a.level} for {a.metInARow} weeks in a row
                   </span>
                   <button type="button" className="btn btn-primary btn-sm" disabled={lvl.pending} onClick={() => lvl.submit(() => levelUp(a.id))}>
                     Move up to {LEVELS[a.level].name}
@@ -297,7 +297,7 @@ function MonthCheck({ areas, month }: { areas: AreaView[]; month: { month: strin
             </ul>
           ) : (
             <p className={styles.muted}>
-              No area has met its level {WEEKS_TO_LEVEL_UP} weeks in a row yet. Tick &ldquo;I met level&rdquo; honestly each Sunday and it will show here.
+              No area has met its level {WEEKS_TO_LEVEL_UP} weeks in a row yet. Tick &ldquo;I proved level&rdquo; honestly each Sunday and it will show here.
             </p>
           )}
           {lvl.error && (

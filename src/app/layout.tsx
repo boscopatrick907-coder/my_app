@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Sans } from "next/font/google";
+import { Anybody, Hanken_Grotesk } from "next/font/google";
 import { TzCookie } from "@/components/tz-cookie";
 import "./globals.css";
 
-const display = Archivo({
+const display = Anybody({
   subsets: ["latin"],
   axes: ["wdth"],
   variable: "--font-display",
   display: "swap",
 });
 
-const body = Instrument_Sans({
+const body = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
@@ -18,13 +18,13 @@ const body = Instrument_Sans({
 
 export const metadata: Metadata = {
   title: { default: "ma_app", template: "%s · ma_app" },
-  description: "Your timetable, your goals and the numbers that show you are moving.",
+  description: "Your timetable, your life plan and your goals, woven into one daily cloth.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#14173a" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d1e" },
+    { media: "(prefers-color-scheme: light)", color: "#1b2470" },
+    { media: "(prefers-color-scheme: dark)", color: "#080b22" },
   ],
   viewportFit: "cover",
 };

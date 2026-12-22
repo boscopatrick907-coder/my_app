@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setCheckin } from "@/app/actions";
-import { Horizon } from "@/components/horizon";
 import { IconCheck, IconChevron, IconMinus, IconPlus } from "@/components/icons";
+import { ClothStrip } from "@/components/ndop";
 import { area } from "@/lib/areas";
 import { formatDay, formatTime } from "@/lib/dates";
 import styles from "./today.module.css";
@@ -32,6 +32,8 @@ export function TodayBoard(props: {
   prevDay: string;
   nextDay: string | null;
   firstName: string;
+  /** Day N of the life plan, counting from the day it started. */
+  dayNumber: number | null;
   blocks: BoardBlock[];
   /** Shown between the sky and the timetable. */
   top?: React.ReactNode;
@@ -72,40 +74,49 @@ export function TodayBoard(props: {
 
   return (
     <>
-      <Horizon ratio={ratio}>
-        <div className={styles.skyTop}>
-          <div>
-            <p className={styles.date}>{isToday ? `Today, ${formatDay(day, { day: "numeric", month: "long" })}` : formatDay(day)}</p>
-            <h1 className={`display ${styles.headline}`}>{headline}</h1>
+      <section className={styles.hero}>
+        <div className={`ndop-texture ${styles.tex}`} aria-hidden="true" />
+        <div className={styles.heroInner}>
+          <div className={styles.skyTop}>
+            <div>
+              <p className={styles.date}>
+                {isToday ? `Today, ${formatDay(day, { weekday: "long", day: "numeric", month: "long" })}` : formatDay(day)}
+                {props.dayNumber !== null && props.dayNumber > 0 && <span className={styles.dayNo}>Day {props.dayNumber}</span>}
+              </p>
+              <h1 className={`display ${styles.headline}`}>{headline}</h1>
+            </div>
+            <nav className={styles.dayNav} aria-label="Change day">
+              <Link className={styles.dayBtn} href={`/today?d=${prevDay}`} aria-label="Previous day">
+                <IconChevron dir="left" />
+              </Link>
+              {!isToday && (
+                <Link className={styles.todayLink} href="/today">
+                  Back to today
+                </Link>
+              )}
+              {nextDay ? (
+                <Link className={styles.dayBtn} href={nextDay === today ? "/today" : `/today?d=${nextDay}`} aria-label="Next day">
+                  <IconChevron />
+                </Link>
+              ) : (
+                <span className={styles.dayBtn} aria-hidden="true" data-disabled>
+                  <IconChevron />
+                </span>
+              )}
+            </nav>
           </div>
-          <nav className={styles.dayNav} aria-label="Change day">
-            <Link className={styles.dayBtn} href={`/today?d=${prevDay}`} aria-label="Previous day">
-              <IconChevron dir="left" />
-            </Link>
-            {!isToday && (
-              <Link className={styles.todayLink} href="/today">
-                Back to today
-              </Link>
-            )}
-            {nextDay ? (
-              <Link className={styles.dayBtn} href={nextDay === today ? "/today" : `/today?d=${nextDay}`} aria-label="Next day">
-                <IconChevron />
-              </Link>
-            ) : (
-              <span className={styles.dayBtn} aria-hidden="true" data-disabled>
-                <IconChevron />
-              </span>
-            )}
-          </nav>
+          <div className={styles.heroBottom}>
+            <div className={styles.score}>
+              <b className="figure">
+                {done}
+                <span>/{tracked.length}</span>
+              </b>
+              <span>{tracked.length ? `${Math.round(ratio * 100)}% of the day woven` : "Rest day"}</span>
+            </div>
+            <ClothStrip items={tracked.map((b) => b.done)} label={`${done} of ${tracked.length} timetable blocks ticked`} />
+          </div>
         </div>
-        <div className={styles.score}>
-          <b className="display num">
-            {done}
-            <span>/{tracked.length}</span>
-          </b>
-          <span>{tracked.length ? `${Math.round(ratio * 100)}% of the day ticked` : "Rest day"}</span>
-        </div>
-      </Horizon>
+      </section>
 
       {error && (
         <p className={`error ${styles.err}`} role="alert">

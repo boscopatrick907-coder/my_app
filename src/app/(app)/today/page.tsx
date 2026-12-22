@@ -44,6 +44,7 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
       prevDay={addDays(requested, -1)}
       nextDay={requested < now.day ? addDays(requested, 1) : null}
       firstName={first}
+      dayNumber={Math.floor((Date.parse(requested) - Date.parse(basics.planStart)) / 86_400_000) + 1}
       blocks={blocks.map((b) => ({
         id: b.id,
         title: b.title,

@@ -13,93 +13,105 @@ export const LEVELS = [
 /** Weeks in a row a level's criteria must be met before moving up. */
 export const WEEKS_TO_LEVEL_UP = 4;
 
+/**
+ * Each area has an identity (who you're becoming) and four levels.
+ * Both are defaults: every account can rewrite them on the Plan page.
+ */
 export const LIFE_AREAS = [
   {
     id: "body",
     name: "Body",
+    identity: "I'm strong, rested and I take care of the body I live in.",
     why: "Sleep and training power every other area, and all of it is free.",
     levels: [
       "Fixed sleep 5 nights a week; 3 workouts a week",
       "Fixed sleep every night; 30 push-ups in a row; run 2 km without stopping",
-      "50 push-ups in a row; run 5 km; 5 pull-ups (park bar)",
-      "Run 10 km; 10+ pull-ups; you teach the routine to a friend",
+      "50 push-ups in a row; run 5 km; 5 pull-ups",
+      "Run 10 km; 10+ pull-ups; I teach the routine to a friend",
     ],
   },
   {
     id: "mind",
     name: "Mind and studies",
-    why: "Your studies are your main mission this year: strong grades open every door.",
+    identity: "I learn deeply, think clearly and finish what I study.",
+    why: "Strong grades and a trained mind open every other door this year.",
     levels: [
-      "2 study blocks a day, 5 days a week",
-      "4 blocks a day; test yourself instead of rereading; pass every course",
-      "Top 10 in your class; classmates ask you for help",
-      "Top 3 or scholarship-level grades; 12+ books read in a year",
+      "2 focused study blocks a day, 5 days a week",
+      "4 blocks a day; I test myself instead of rereading; I pass every course",
+      "Top 10 in my class; classmates come to me for help",
+      "Top 3 or scholarship-level grades; 12+ books and papers read in a year",
     ],
   },
   {
     id: "mission",
     name: "Mission and coding",
-    why: "Coding is your mission and your future income: build real things and finish them.",
+    identity: "I build real things with AI and code, and I ship them.",
+    why: "Coding is the mission and the future income: build, finish, show it.",
     levels: [
-      "Code 5 days a week; GitHub account; one small finished project",
-      "Portfolio site online; comfortable with Git and JavaScript",
-      "Life or gym app working; at least one real person using it",
-      "3 finished portfolio projects; first paying client or internship",
+      "Code 5 days a week; push to GitHub; one small project finished",
+      "Portfolio online; comfortable with Git, JavaScript and Python",
+      "An app with at least one real user; I can explain how an AI model works",
+      "3 finished projects; a paying client or an internship",
     ],
   },
   {
     id: "money",
     name: "Money",
+    identity: "I know where every franc goes and my skills pay me.",
     why: "Track every franc, save part of everything, earn with your skills.",
     levels: [
-      "Every expense tracked for 4 weeks; a simple monthly budget",
-      "Save 10% of everything; earn your first FCFA from a skill",
-      "One paying client or student a month; 1 month of expenses saved",
-      "A steady side income; save 20%; reinvest in tools and learning",
+      "Every expense noted for 4 weeks; a simple monthly budget",
+      "Save 10% of everything; first FCFA earned from a skill",
+      "A paying client a month; one month of expenses saved",
+      "Steady side income; save 20%; I reinvest in tools and learning",
     ],
   },
   {
     id: "emotions",
     name: "Emotions and confidence",
-    why: "Confidence is earned by keeping promises to yourself; calm comes from not reacting.",
+    identity: "I stay calm, keep my word to myself and act despite fear.",
+    why: "Confidence comes from promises kept to yourself; calm comes from not reacting.",
     levels: [
-      "Journal every night; use the 10-minute rule",
-      "A full month with no emotional texts or sulking",
-      "Stay calm in conflict and say what you think, respectfully",
-      "Steady under pressure; friends come to you for advice",
+      "Journal every night; I wait 10 minutes before reacting",
+      "A full month without emotional texts or sulking",
+      "Calm in conflict; I say what I think, with respect",
+      "Steady under pressure; friends come to me for advice",
     ],
   },
   {
     id: "people",
     name: "Relationships",
-    why: "Strong family ties and friendships first; follow your code.",
+    identity: "People feel respected and better after time with me.",
+    why: "Family and real friends first; be someone people are glad to know.",
     levels: [
-      "One new conversation a day for 4 weeks",
-      "Start a conversation with anyone without fear; suggest a plan",
-      "Clear about your intentions; walk away calmly when not respected",
-      "Strong friendships and a healthy relationship, or a calm, happy single life",
+      "One real conversation a day; I remember names and ask good questions",
+      "I talk to anyone without fear and make plans with friends and family",
+      "I say what I want clearly and kindly, and walk away calmly when not respected",
+      "Deep friendships and a healthy relationship, or a calm and happy single life",
     ],
   },
   {
     id: "spirit",
     name: "Spirit and values",
-    why: "Your values decide who you are when nobody is watching.",
+    identity: "I live by my code, even when nobody is watching.",
+    why: "Your values decide who you are under pressure.",
     levels: [
-      "Code written down and reread daily",
-      "5 min reflection every day; you notice when you break your code",
-      "You keep your code under pressure; one act of service every week",
-      "You mentor a younger student",
+      "My code written down and reread every morning",
+      "5 minutes of reflection a day; I notice when I break my code",
+      "I keep my code under pressure; one act of service every week",
+      "I mentor someone younger",
     ],
   },
   {
     id: "rest",
     name: "Fun, rest and environment",
-    why: "Rest on purpose and set up your space so good habits are the easy choice.",
+    identity: "My space and my phone work for me, and I rest without guilt.",
+    why: "Rest on purpose and make good habits the easy choice.",
     levels: [
       "Bed made daily; phone away during study blocks",
       "Screen time under 2 hours a day",
-      "Room always clean; a weekly hobby you keep",
-      "Your space and phone are set up so focus is automatic",
+      "Room always clean; a weekly hobby I keep",
+      "My space and phone make focus automatic",
     ],
   },
 ] as const;
@@ -175,10 +187,20 @@ export const SEED_HABITS: SeedHabit[] = [
   { area: "rest", title: "Sort my clothes for the week", cadence: "week" },
 ];
 
-export const SEED_BOOKS: { title: string; author: string; area: LifeAreaId; note: string }[] = [
+export type ReadingKind = "book" | "article" | "paper" | "talk";
+export const READING_KINDS: { id: ReadingKind; label: string }[] = [
+  { id: "book", label: "Book" },
+  { id: "article", label: "Article" },
+  { id: "paper", label: "Paper" },
+  { id: "talk", label: "Talk" },
+];
+
+type SeedReading = { title: string; author: string; area: LifeAreaId; note: string; kind?: ReadingKind; url?: string };
+
+export const SEED_BOOKS: SeedReading[] = [
   { title: "The Way of the Superior Man", author: "David Deida", area: "emotions", note: "You own it" },
-  { title: "Atomic Habits", author: "James Clear", area: "rest", note: "Free articles on his site" },
-  { title: "Models", author: "Mark Manson", area: "people", note: "Free articles on his site" },
+  { title: "Atomic Habits", author: "James Clear", area: "rest", note: "" },
+  { title: "Models", author: "Mark Manson", area: "people", note: "" },
   { title: "Make It Stick", author: "Brown, Roediger, McDaniel", area: "mind", note: "" },
   { title: "Automate the Boring Stuff with Python", author: "Al Sweigart", area: "mission", note: "Free online" },
   { title: "No More Mr. Nice Guy", author: "Robert Glover", area: "emotions", note: "" },
@@ -188,4 +210,12 @@ export const SEED_BOOKS: { title: string; author: string; area: LifeAreaId; note
   { title: "Meditations", author: "Marcus Aurelius", area: "spirit", note: "Free in older translations" },
   { title: "The Psychology of Money", author: "Morgan Housel", area: "money", note: "" },
   { title: "How to Win Friends and Influence People", author: "Dale Carnegie", area: "people", note: "" },
+
+  { kind: "article", title: "Identity-Based Habits", author: "James Clear", area: "spirit", note: "Become the person first", url: "https://jamesclear.com/identity-based-habits" },
+  { kind: "article", title: "Mark Manson's free articles on dating and relationships", author: "Mark Manson", area: "people", note: "Read one a week next to Models", url: "https://markmanson.net" },
+  { kind: "talk", title: "You and Your Research", author: "Richard Hamming", area: "mission", note: "How people do great work" },
+  { kind: "article", title: "How to Do Great Work", author: "Paul Graham", area: "mission", note: "", url: "https://paulgraham.com/greatwork.html" },
+  { kind: "article", title: "Do Things That Don't Scale", author: "Paul Graham", area: "money", note: "For the driving-school sites", url: "https://paulgraham.com/ds.html" },
+  { kind: "paper", title: "Attention Is All You Need", author: "Vaswani et al., 2017", area: "mission", note: "The transformer paper", url: "https://arxiv.org/abs/1706.03762" },
+  { kind: "article", title: "A Recipe for Training Neural Networks", author: "Andrej Karpathy", area: "mission", note: "", url: "https://karpathy.github.io/2019/04/25/recipe/" },
 ];

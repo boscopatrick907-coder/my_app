@@ -20,7 +20,12 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
 - **Morning code** to reread, **yesterday's top task**, and a **3-line evening journal**.
 - **Sunday review** at `/plan/review`: score each area 1 to 10, mark the level met, give the lowest area one extra action, plan the week, and see an 8-week score heatmap. On the last Sunday of the month: move areas up, pick two focus areas, write one sentence.
 - **Money** at `/money`: log money spent, received and saved in FCFA, saving rate against 10%, and a monthly budget.
-- **Reading list** of 12 books in order, one "reading" at a time.
+- **Your own words**: every area has a "who I'm becoming" line and four levels you can rewrite, or reset to the plan's.
+- **Reading**: 12 books in order, plus articles, papers and talks with links. Save one takeaway when you finish each.
+
+### Design
+
+"Ndop", after the indigo royal cloth of the Cameroon Grassfields: white geometric motifs on indigo, with brass. Today's header is a strip of motifs, one per timetable block, that fill in brass as you tick them. Type: Anybody (display, variable width) and Hanken Grotesk.
 
 ## Stack
 

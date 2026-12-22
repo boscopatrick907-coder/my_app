@@ -2,22 +2,49 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { addBook, addHabit, deleteBook, deleteHabit, levelUp, saveCode, setBookStatus, updateHabit } from "@/app/plan-actions";
-import { IconCheck, IconLink, IconPencil, IconPlus, IconX } from "@/components/icons";
+import {
+  addBook,
+  addHabit,
+  deleteBook,
+  deleteHabit,
+  levelUp,
+  saveAreaDefinition,
+  saveCode,
+  saveTakeaway,
+  setBookStatus,
+  updateBook,
+  updateHabit,
+} from "@/app/plan-actions";
+import { IconCheck, IconExternal, IconLink, IconPencil, IconPlus } from "@/components/icons";
+import { Motif } from "@/components/ndop";
 import { Sheet, SheetActions } from "@/components/sheet";
-import { LEVELS, LIFE_AREAS, WEEKS_TO_LEVEL_UP, lifeArea } from "@/lib/plan";
+import { LEVELS, LIFE_AREAS, READING_KINDS, WEEKS_TO_LEVEL_UP, lifeArea, type ReadingKind } from "@/lib/plan";
 import { useSubmit } from "@/lib/use-submit";
 import styles from "./plan.module.css";
 
 type AreaView = {
   id: string;
   level: number;
+  identity: string;
+  criteria: string[];
+  customized: boolean;
   metInARow: number;
   canLevelUp: boolean;
   lastScore: number | null;
   weekPct: number | null;
 };
-type BookView = { id: string; title: string; author: string; area: string; note: string; status: "todo" | "reading" | "done" };
+type Status = "todo" | "reading" | "done";
+type ReadingView = {
+  id: string;
+  title: string;
+  author: string;
+  area: string;
+  note: string;
+  kind: ReadingKind;
+  url: string | null;
+  takeaway: string;
+  status: Status;
+};
 type HabitView = { id: string; area: string; title: string; cadence: "day" | "week"; target: number; auto: string | null; linked: boolean };
 
 export function PlanBoard(props: {
@@ -26,7 +53,7 @@ export function PlanBoard(props: {
   lastSentence: string;
   code: string;
   areas: AreaView[];
-  books: BookView[];
+  books: ReadingView[];
   habits: HabitView[];
 }) {
   const ordered = [...props.areas].sort((a, b) => focusRank(props.focus, a.id) - focusRank(props.focus, b.id));
@@ -35,7 +62,7 @@ export function PlanBoard(props: {
       <header className={styles.head}>
         <div>
           <h1 className="display">My plan</h1>
-          <p>Eight areas, four levels each. Move up after meeting a level 4 weeks in a row.</p>
+          <p>Decide who you&apos;re becoming in each area, then prove it in small daily actions. Every word here is yours to change.</p>
         </div>
         <Link href="/plan/review" className="btn btn-primary">
           Weekly review
@@ -43,12 +70,13 @@ export function PlanBoard(props: {
       </header>
 
       <section className={styles.focus} aria-labelledby="focus-title">
-        <div>
+        <div className={`ndop-texture ${styles.focusTex}`} aria-hidden="true" />
+        <div className={styles.focusBody}>
           <h2 id="focus-title">Focus for {props.monthLabel}</h2>
           <p className={styles.focusNames}>
             {props.focus.length ? props.focus.map((f) => lifeArea(f).name).join(" and ") : "No focus areas yet"}
           </p>
-          <p className={styles.focusNote}>Only two areas get extra effort each month. Every other area keeps its daily minimum.</p>
+          <p className={styles.focusNote}>Two areas get extra effort this month. Every other area keeps its daily minimum.</p>
         </div>
         {props.lastSentence && (
           <blockquote className={styles.sentence}>
@@ -66,7 +94,7 @@ export function PlanBoard(props: {
 
       <div className={styles.cols}>
         <CodeCard code={props.code} />
-        <Books books={props.books} />
+        <Reading items={props.books} />
       </div>
 
       <Habits habits={props.habits} />
@@ -83,6 +111,7 @@ function AreaCard({ a, focus }: { a: AreaView; focus: boolean }) {
   const info = lifeArea(a.id);
   const level = LEVELS[a.level - 1];
   const { pending, error, submit } = useSubmit();
+  const [editing, setEditing] = useState(false);
   const maxed = a.level >= 4;
   return (
     <li className={`card ${styles.area}`} data-focus={focus || undefined}>
@@ -91,27 +120,31 @@ function AreaCard({ a, focus }: { a: AreaView; focus: boolean }) {
           {info.name}
           {focus && <span className={styles.focusTag}>Focus</span>}
         </h2>
-        <div className={styles.level} role="img" aria-label={`Level ${a.level} of 4: ${level.name}`}>
-          <span className={styles.levelPips} aria-hidden="true">
-            {LEVELS.map((l) => (
-              <i key={l.n} data-on={l.n <= a.level || undefined} />
-            ))}
-          </span>
-          <b>
-            Level {a.level}: {level.name}
-          </b>
-        </div>
+        <button type="button" className="icon-btn" aria-label={`Edit ${info.name}: who I'm becoming and the levels`} onClick={() => setEditing(true)}>
+          <IconPencil />
+        </button>
       </div>
-      <p className={styles.why}>{info.why}</p>
+      <p className={styles.identity}>{a.identity}</p>
+
+      <div className={styles.level}>
+        <span className={styles.levelPips} role="img" aria-label={`Level ${a.level} of 4`}>
+          {LEVELS.map((l) => (
+            <Motif key={l.n} kind={0} on={l.n <= a.level} className={styles.pip} tone="light" />
+          ))}
+        </span>
+        <b>
+          Level {a.level}: {level.name}
+        </b>
+      </div>
 
       <div className={styles.criteria}>
-        <small>{maxed ? "Mastery: keep it up" : `Meet this ${WEEKS_TO_LEVEL_UP} weeks in a row to reach level ${a.level + 1}`}</small>
-        <p>{info.levels[a.level - 1]}</p>
+        <small>{maxed ? "Mastery: keep proving it" : `Prove this ${WEEKS_TO_LEVEL_UP} weeks in a row to reach level ${a.level + 1}`}</small>
+        <p>{a.criteria[a.level - 1]}</p>
       </div>
 
       <dl className={styles.stats}>
         <div>
-          <dt>Weeks met in a row</dt>
+          <dt>Weeks in a row</dt>
           <dd>
             <span className={styles.weeks} aria-hidden="true">
               {Array.from({ length: WEEKS_TO_LEVEL_UP }, (_, i) => (
@@ -145,9 +178,9 @@ function AreaCard({ a, focus }: { a: AreaView; focus: boolean }) {
       )}
 
       <details className={styles.ladder}>
-        <summary>All four levels</summary>
+        <summary>All four levels{a.customized ? ", in your words" : ""}</summary>
         <ol>
-          {info.levels.map((text, i) => (
+          {a.criteria.map((text, i) => (
             <li key={i} data-state={i + 1 < a.level ? "done" : i + 1 === a.level ? "now" : undefined}>
               <b>
                 {LEVELS[i].name}
@@ -158,7 +191,65 @@ function AreaCard({ a, focus }: { a: AreaView; focus: boolean }) {
           ))}
         </ol>
       </details>
+      {editing && <AreaSheet a={a} onClose={() => setEditing(false)} />}
     </li>
+  );
+}
+
+function AreaSheet({ a, onClose }: { a: AreaView; onClose: () => void }) {
+  const info = lifeArea(a.id);
+  const { pending, error, submit } = useSubmit(onClose);
+  const [key, setKey] = useState(0);
+  const [defaults, setDefaults] = useState({ identity: a.identity, criteria: a.criteria });
+  return (
+    <Sheet title={info.name} onClose={onClose}>
+      <form
+        key={key}
+        className={styles.form}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          submit(() =>
+            saveAreaDefinition(a.id, {
+              identity: String(f.get("identity")),
+              criteria: [0, 1, 2, 3].map((i) => String(f.get(`c${i}`))),
+            }),
+          );
+        }}
+      >
+        <label className="field">
+          Who I&apos;m becoming
+          <textarea className="input" name="identity" rows={2} maxLength={200} defaultValue={defaults.identity} />
+        </label>
+        <p className={styles.formHint}>Write it as if it&apos;s already true. Each level is what you have to prove, 4 weeks in a row, to move up.</p>
+        {LEVELS.map((l, i) => (
+          <label key={l.n} className="field">
+            Level {l.n}: {l.name}
+            <textarea className="input" name={`c${i}`} rows={2} maxLength={200} defaultValue={defaults.criteria[i]} required />
+          </label>
+        ))}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <SheetActions>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              setDefaults({ identity: info.identity, criteria: [...info.levels] });
+              setKey((k) => k + 1);
+            }}
+          >
+            Use the plan&apos;s words
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={pending}>
+            {pending ? "Saving…" : "Save"}
+          </button>
+        </SheetActions>
+      </form>
+    </Sheet>
   );
 }
 
@@ -169,7 +260,7 @@ function CodeCard({ code }: { code: string }) {
   const { pending, error, submit } = useSubmit(() => setEditing(false));
   const lines = code.split("\n").filter(Boolean);
   return (
-    <section className={`card ${styles.panel}`} aria-labelledby="code-title">
+    <section className={`card ${styles.panel} ${styles.codePanel}`} aria-labelledby="code-title">
       <div className={styles.panelHead}>
         <h2 id="code-title">My code</h2>
         {!editing && (
@@ -178,7 +269,7 @@ function CodeCard({ code }: { code: string }) {
           </button>
         )}
       </div>
-      <p className={styles.panelNote}>Reread it every morning: it shows on Today until you tick it.</p>
+      <p className={styles.panelNote}>The rules you live by. Reread them every morning: they show on Today until you tick them.</p>
       {editing ? (
         <form
           className={styles.form}
@@ -219,117 +310,232 @@ function CodeCard({ code }: { code: string }) {
   );
 }
 
-/* ---------- reading list ---------- */
+/* ---------- reading: books, articles, papers, talks ---------- */
 
-function Books({ books }: { books: BookView[] }) {
-  const [adding, setAdding] = useState(false);
+type Editing = { kind: "new"; defaultKind: ReadingKind } | { kind: "edit"; item: ReadingView } | { kind: "finish"; item: ReadingView };
+
+function Reading({ items }: { items: ReadingView[] }) {
+  const [tab, setTab] = useState<"book" | "other">("book");
+  const [editing, setEditing] = useState<Editing | null>(null);
   const { error, submit } = useSubmit();
-  const read = books.filter((b) => b.status === "done").length;
+  const list = items.filter((b) => (tab === "book" ? b.kind === "book" : b.kind !== "book"));
+  const read = list.filter((b) => b.status === "done").length;
+  const kindLabel = (k: ReadingKind) => READING_KINDS.find((x) => x.id === k)?.label ?? "Book";
   return (
     <section className={`card ${styles.panel}`} aria-labelledby="books-title">
       <div className={styles.panelHead}>
-        <h2 id="books-title">Reading list</h2>
+        <h2 id="books-title">Reading</h2>
         <span className="num">
-          {read} of {books.length} read
+          {read} of {list.length} done
         </span>
       </div>
-      <p className={styles.panelNote}>In this order. Your 10 pages a day go to the book you&apos;re reading.</p>
+      <div className={styles.tabs} role="tablist" aria-label="Reading list">
+        <button type="button" role="tab" aria-selected={tab === "book"} onClick={() => setTab("book")}>
+          Books
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "other"} onClick={() => setTab("other")}>
+          Articles, papers and talks
+        </button>
+      </div>
+      <p className={styles.panelNote}>
+        {tab === "book"
+          ? "In this order, one at a time. Your 10 pages a day go here."
+          : "Short reads for the weekend or between blocks. Save one takeaway from each."}
+      </p>
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      <ol className={styles.books}>
-        {books.map((b) => (
+      <ol className={styles.books} data-numbered={tab === "book" || undefined}>
+        {list.map((b) => (
           <li key={b.id} data-status={b.status}>
             <div className={styles.bookText}>
-              <b>{b.title}</b>
+              <b>
+                {b.url ? (
+                  <a href={b.url} target="_blank" rel="noopener noreferrer">
+                    {b.title}
+                    <IconExternal width={13} height={13} aria-label="(opens in a new tab)" />
+                  </a>
+                ) : (
+                  b.title
+                )}
+              </b>
               <small>
+                {b.kind !== "book" && <span className={styles.kindTag}>{kindLabel(b.kind)}</span>}
                 {[b.author, lifeArea(b.area).name, b.note].filter(Boolean).join(", ")}
               </small>
+              {b.status === "done" && b.takeaway && <p className={styles.takeaway}>{b.takeaway}</p>}
             </div>
             <div className={styles.bookActions}>
               {b.status === "reading" && (
                 <>
                   <span className={styles.readingTag}>Reading</span>
-                  <button type="button" className="btn btn-sm" onClick={() => submit(() => setBookStatus(b.id, "done"))}>
+                  <button type="button" className="btn btn-sm" onClick={() => setEditing({ kind: "finish", item: b })}>
                     Finished
                   </button>
                 </>
               )}
               {b.status === "todo" && (
-                <>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => submit(() => setBookStatus(b.id, "reading"))}>
-                    Start
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={`Remove ${b.title}`}
-                    onClick={() => confirm(`Remove "${b.title}" from your list?`) && submit(() => deleteBook(b.id))}
-                  >
-                    <IconX />
-                  </button>
-                </>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => submit(() => setBookStatus(b.id, "reading"))}>
+                  Start
+                </button>
               )}
               {b.status === "done" && (
                 <button
                   type="button"
                   className={styles.doneBtn}
-                  aria-label={`${b.title}: read. Mark as not read`}
-                  onClick={() => submit(() => setBookStatus(b.id, "todo"))}
+                  aria-label={`${b.title}: done. ${b.takeaway ? "Edit the takeaway" : "Add a takeaway"}`}
+                  onClick={() => setEditing({ kind: "finish", item: b })}
                 >
                   <IconCheck width={16} height={16} />
-                  Read
+                  Done
                 </button>
               )}
+              <button type="button" className="icon-btn" aria-label={`Edit ${b.title}`} onClick={() => setEditing({ kind: "edit", item: b })}>
+                <IconPencil />
+              </button>
             </div>
           </li>
         ))}
       </ol>
-      <button type="button" className={`btn btn-ghost btn-sm ${styles.addBtn}`} onClick={() => setAdding(true)}>
+      <button
+        type="button"
+        className={`btn btn-ghost btn-sm ${styles.addBtn}`}
+        onClick={() => setEditing({ kind: "new", defaultKind: tab === "book" ? "book" : "article" })}
+      >
         <IconPlus width={18} height={18} />
-        Add a book
+        {tab === "book" ? "Add a book" : "Add an article, paper or talk"}
       </button>
-      {adding && <BookSheet onClose={() => setAdding(false)} />}
+      {editing?.kind === "new" && <ReadingSheet defaultKind={editing.defaultKind} onClose={() => setEditing(null)} />}
+      {editing?.kind === "edit" && <ReadingSheet item={editing.item} defaultKind={editing.item.kind} onClose={() => setEditing(null)} />}
+      {editing?.kind === "finish" && <TakeawaySheet item={editing.item} onClose={() => setEditing(null)} />}
     </section>
   );
 }
 
-function BookSheet({ onClose }: { onClose: () => void }) {
+function ReadingSheet({ item, defaultKind, onClose }: { item?: ReadingView; defaultKind: ReadingKind; onClose: () => void }) {
   const { pending, error, submit } = useSubmit(onClose);
+  const [kind, setKind] = useState<ReadingKind>(item?.kind ?? defaultKind);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   return (
-    <Sheet title="Add a book" onClose={onClose}>
+    <Sheet title={item ? "Edit" : kind === "book" ? "Add a book" : "Add something to read"} onClose={onClose}>
       <form
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
-          submit(() => addBook({ title: String(f.get("title")), author: String(f.get("author")), area: String(f.get("area")) }));
+          const input = {
+            kind,
+            title: String(f.get("title")),
+            author: String(f.get("author")),
+            area: String(f.get("area")),
+            url: String(f.get("url") ?? ""),
+            note: String(f.get("note") ?? ""),
+          };
+          submit(() => (item ? updateBook(item.id, input) : addBook(input)));
         }}
       >
+        <fieldset className={styles.seg}>
+          <legend>Type</legend>
+          <div style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+            {READING_KINDS.map((k) => (
+              <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>
+                {k.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <label className="field">
           Title
-          <input className="input" name="title" required maxLength={160} autoFocus />
+          <input className="input" name="title" required maxLength={160} defaultValue={item?.title} autoFocus />
         </label>
         <div className={styles.two}>
           <label className="field">
-            Author
-            <input className="input" name="author" maxLength={120} />
+            {kind === "paper" ? "Authors" : kind === "talk" ? "Speaker" : "Author"}
+            <input className="input" name="author" maxLength={120} defaultValue={item?.author} />
           </label>
           <label className="field">
             Area
-            <AreaSelect name="area" defaultValue="mind" />
+            <AreaSelect name="area" defaultValue={item?.area ?? (kind === "book" ? "mind" : "mission")} />
           </label>
         </div>
+        <label className="field">
+          <span>
+            Link <small className={styles.opt}>(optional)</small>
+          </span>
+          <input className="input" name="url" type="url" inputMode="url" maxLength={500} defaultValue={item?.url ?? ""} placeholder="https://" />
+        </label>
+        <label className="field">
+          <span>
+            Note <small className={styles.opt}>(optional)</small>
+          </span>
+          <input className="input" name="note" maxLength={160} defaultValue={item?.note} placeholder="Why it's on the list" />
+        </label>
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
         <SheetActions>
+          {item &&
+            (confirmDelete ? (
+              <button type="button" className="btn btn-danger" disabled={pending} onClick={() => submit(() => deleteBook(item.id))}>
+                Remove for good
+              </button>
+            ) : (
+              <button type="button" className="btn btn-ghost btn-danger" onClick={() => setConfirmDelete(true)}>
+                Remove
+              </button>
+            ))}
           <button type="submit" className="btn btn-primary" disabled={pending}>
-            {pending ? "Adding…" : "Add book"}
+            {pending ? "Saving…" : item ? "Save" : "Add to my list"}
+          </button>
+        </SheetActions>
+      </form>
+    </Sheet>
+  );
+}
+
+function TakeawaySheet({ item, onClose }: { item: ReadingView; onClose: () => void }) {
+  const { pending, error, submit } = useSubmit(onClose);
+  const done = item.status === "done";
+  return (
+    <Sheet title={done ? "Your takeaway" : "Finished it"} onClose={onClose}>
+      <form
+        className={styles.form}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const t = String(new FormData(e.currentTarget).get("takeaway"));
+          submit(async () => {
+            const res = await saveTakeaway(item.id, t);
+            if (!res.ok || done) return res;
+            return setBookStatus(item.id, "done");
+          });
+        }}
+      >
+        <p className={styles.formHint}>
+          <b>{item.title}</b>. What will you do differently because of it? One or two sentences.
+        </p>
+        <label className="field">
+          <span>
+            One takeaway <small className={styles.opt}>(optional)</small>
+          </span>
+          <textarea className="input" name="takeaway" rows={3} maxLength={600} defaultValue={item.takeaway} autoFocus />
+        </label>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <SheetActions>
+          {done && (
+            <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => submit(() => setBookStatus(item.id, "todo"))}>
+              Mark as not done
+            </button>
+          )}
+          <button type="submit" className="btn btn-primary" disabled={pending}>
+            {pending ? "Saving…" : done ? "Save takeaway" : "Mark as done"}
           </button>
         </SheetActions>
       </form>
@@ -346,7 +552,7 @@ function Habits({ habits }: { habits: HabitView[] }) {
       <div className={styles.panelHead}>
         <div>
           <h2 id="habits-title">Daily minimums and weekly habits</h2>
-          <p className={styles.panelNote}>Keep each one small enough to do on a bad day.</p>
+          <p className={styles.panelNote}>The small proofs of who you&apos;re becoming. Small enough to do on a bad day; change any of them.</p>
         </div>
         <button type="button" className="btn btn-sm" onClick={() => setEditing("new")}>
           <IconPlus width={18} height={18} />

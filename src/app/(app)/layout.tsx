@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { RailNav, SignOutButton, TabBar } from "@/components/nav";
+import { Mark } from "@/components/ndop";
 import styles from "@/components/shell.module.css";
 import { getUser } from "@/lib/session";
 
@@ -17,7 +18,7 @@ async function Who() {
 function Wordmark() {
   return (
     <Link href="/today" className={styles.wordmark} aria-label="ma_app, go to today">
-      <i aria-hidden="true" />
+      <Mark />
       ma_app
     </Link>
   );
@@ -27,6 +28,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className={styles.shell}>
       <aside className={styles.rail}>
+        <div className={`ndop-texture ${styles.railEdge}`} aria-hidden="true" />
         <Wordmark />
         <RailNav />
         <div className={styles.railFoot}>
