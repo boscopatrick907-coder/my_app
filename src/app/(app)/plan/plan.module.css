@@ -129,5 +129,5 @@
 .seg button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); }
 .formHint { margin: -4px 0 0; color: var(--muted); font-size: 14px; }
 .opt { font-weight: 400; }
-.codePanel { border-top: 4px solid var(--indigo); }
+.codePanel { border-top: 3px solid var(--accent); }
 .codePanel .code li { font-family: var(--font-display), sans-serif; font-stretch: 100%; font-weight: 600; }

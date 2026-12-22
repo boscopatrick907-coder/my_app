@@ -19,7 +19,7 @@
 .amount input { padding-right: 58px; font-variant-numeric: tabular-nums; font-weight: 600; width: 100%; }
 .amount span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; font-weight: 600; pointer-events: none; }
 
-.summary { background: var(--indigo); color: #fff; border-radius: var(--radius-lg); padding: 20px; display: grid; gap: 18px; }
+.summary { background: var(--indigo); color: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; display: grid; gap: 18px; }
 .kpis { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (min-width: 640px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .kpis dt { font-size: 13px; color: rgb(255 255 255 / .7); }

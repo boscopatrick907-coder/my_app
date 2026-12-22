@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Hanken_Grotesk } from "next/font/google";
+import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
 import { TzCookie } from "@/components/tz-cookie";
 import "./globals.css";
 
-const display = Anybody({
+const display = Big_Shoulders({
   subsets: ["latin"],
-  axes: ["wdth"],
+  axes: ["opsz"],
   variable: "--font-display",
   display: "swap",
 });
@@ -18,14 +18,11 @@ const body = Hanken_Grotesk({
 
 export const metadata: Metadata = {
   title: { default: "ma_app", template: "%s · ma_app" },
-  description: "Your timetable, your life plan and your goals, woven into one daily cloth.",
+  description: "Your timetable, your life plan and your goals, in one place. Keep the promise, light the day.",
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1b2470" },
-    { media: "(prefers-color-scheme: dark)", color: "#080b22" },
-  ],
+  themeColor: "#0b0d09",
   viewportFit: "cover",
 };
 

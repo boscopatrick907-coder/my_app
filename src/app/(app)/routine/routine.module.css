@@ -16,9 +16,6 @@
 .days button[data-today]::after {
   content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent);
 }
-@media (prefers-color-scheme: dark) {
-  .days button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); }
-}
 
 .sheetCard { padding: 8px 22px 22px; }
 .summary { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
@@ -68,6 +65,5 @@
 .check span { display: grid; }
 .check b { font-weight: 600; font-size: 15px; }
 .check small { color: var(--muted); font-size: 13px; }
-@media (prefers-color-scheme: dark) { .check input { accent-color: var(--accent); } }
 .warn { margin: 0; font-size: 14px; color: var(--danger); }
 select.input { appearance: auto; }

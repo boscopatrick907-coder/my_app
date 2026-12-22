@@ -7,7 +7,7 @@ import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
   title: { absolute: "ma_app: become who you keep promising to be" },
-  description: "Your timetable, eight life areas with levels you earn, your reading and your goals, woven into one daily cloth.",
+  description: "Your timetable, eight life areas with levels you earn, your reading and your goals, in one place.",
 };
 
 const SAMPLE_DAY: { time: string; label: string; color: string; done: boolean }[] = [
@@ -17,8 +17,9 @@ const SAMPLE_DAY: { time: string; label: string; color: string; done: boolean }[
   { time: "04:30", label: "Study", color: "var(--series-3)", done: false },
 ];
 const SAMPLE_LEVELS = ["Foundation", "Consistent", "Strong", "Mastery"];
-/** The hero cloth: 42 motifs, the first 23 kept. */
-const CLOTH = Array.from({ length: 42 }, (_, i) => i < 23);
+/** The hero timing bar: 13 blocks, the first 9 done. */
+const LAP = Array.from({ length: 13 }, (_, i) => i < 9);
+const PROMISES = ["Up at 04:00", "10 pages", "30 push-ups", "Two study blocks", "An hour of code", "One real conversation", "Every franc noted", "In bed by 22:00"];
 const SAMPLE_WEEK_MIN = [450, 400, 3460, 470, 300, 1020];
 
 // Signed-in visitors never see this page: the proxy sends them to /today.
@@ -29,40 +30,56 @@ export default function Home() {
         <div className={`ndop-texture ${styles.tex}`} aria-hidden="true" />
         <nav className={styles.nav}>
           <span className={styles.brand}>
-            <Mark size={24} />
+            <Mark size={26} />
             ma_app
           </span>
           <Link href="/sign-in" className={styles.signIn}>
             Sign in
           </Link>
         </nav>
-        <div className={styles.heroGrid}>
-          <div className={styles.copy}>
-            <h1 className="display">Become who you keep promising to be.</h1>
-            <p>
-              Write who you&apos;re becoming in each area of your life, then prove it every day: your timetable from the 04:00 alarm, small daily
-              minimums, levels you earn four weeks at a time, and the books and papers that shape you.
-            </p>
-            <div className={styles.ctas}>
-              <Link href="/sign-up" className={`btn ${styles.primary}`}>
-                Create my account
-              </Link>
-              <Link href="/sign-in" className={`btn ${styles.ghost}`}>
-                I have an account
-              </Link>
-            </div>
+        <h1 className={`display ${styles.title}`}>
+          <span style={{ "--i": 0 } as React.CSSProperties}>Become who</span>
+          <span style={{ "--i": 1 } as React.CSSProperties}>you keep</span>
+          <span style={{ "--i": 2 } as React.CSSProperties}>promising to be</span>
+        </h1>
+        <div className={styles.heroFoot}>
+          <p>
+            Your timetable from the 04:00 alarm, small daily minimums, levels you earn four weeks at a time, and the books and papers that shape
+            you. Keep the promise, light the day.
+          </p>
+          <div className={styles.ctas}>
+            <Link href="/sign-up" className="btn btn-primary">
+              Create my account
+            </Link>
+            <Link href="/sign-in" className={`btn ${styles.ghost}`}>
+              I have an account
+            </Link>
           </div>
-          <figure className={styles.cloth} aria-label="A cloth of 42 days, 23 of them kept">
-            {CLOTH.map((on, i) => (
-              <span key={i} className={styles.cell} style={{ "--i": i } as React.CSSProperties}>
-                <Motif kind={i * 7 + Math.floor(i / 6)} on={false} />
-                {on && <Motif kind={i * 7 + Math.floor(i / 6)} on className={styles.kept} />}
-              </span>
-            ))}
-            <figcaption>Every kept day adds a motif to your cloth.</figcaption>
-          </figure>
         </div>
+        <figure className={styles.lap} aria-label="An example day: 9 of 13 blocks done">
+          <figcaption>
+            <span>Today</span>
+            <b className="figure num">9/13</b>
+          </figcaption>
+          <div className={styles.segs}>
+            {LAP.map((on, i) => (
+              <span key={i} data-on={on || undefined} style={{ "--i": i } as React.CSSProperties} />
+            ))}
+          </div>
+        </figure>
       </header>
+
+      <div className={styles.ticker} aria-hidden="true">
+        <div className={styles.track}>
+          {[0, 1].map((k) => (
+            <span key={k} className={styles.run}>
+              {PROMISES.map((p) => (
+                <span key={p}>{p}</span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
 
       <main className={styles.main}>
         <section className={styles.feature}>
@@ -99,7 +116,7 @@ export default function Home() {
             <div className={styles.levelRow}>
               {SAMPLE_LEVELS.map((l, i) => (
                 <span key={l} data-on={i < 2 || undefined}>
-                  <Motif kind={0} on={i < 2} tone="light" />
+                  <Motif on={i < 2} />
                   {l}
                 </span>
               ))}
@@ -134,7 +151,7 @@ export default function Home() {
 
       <footer className={styles.footer}>
         <Link href="/sign-up" className="btn btn-primary">
-          Start weaving tomorrow at 04:00
+          Start tomorrow at 04:00
         </Link>
         <p>Free. Your plan, your words and your numbers stay in your own account.</p>
       </footer>

@@ -11,8 +11,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <Mark size={24} />
           ma_app
         </Link>
-        <h1 className={`display ${styles.headline}`}>Become who you keep promising to be.</h1>
-        <p className={styles.lede}>One day, one kept promise, one more motif in your cloth.</p>
+        <h1 className={`display ${styles.headline}`}>
+          Become who you keep <span>promising to be</span>
+        </h1>
+        <p className={styles.lede}>One day, one kept promise, one more light on.</p>
       </section>
       <section className={styles.panel}>{children}</section>
     </div>

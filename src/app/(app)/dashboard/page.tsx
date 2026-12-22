@@ -20,7 +20,7 @@ export default function DashboardPage() {
     <>
       <header className={styles.head}>
         <h1 className="display">Dashboard</h1>
-        <p>Every kept day adds a motif. Here is the cloth so far, and where your time goes.</p>
+        <p>Every kept day lights up. Your run so far, and where your time goes.</p>
       </header>
       <Suspense fallback={<DashSkeleton />}>
         <Dashboard />
@@ -113,7 +113,7 @@ async function Dashboard() {
 
   return (
     <div className={styles.grid}>
-      <section className={styles.hero} aria-label="Your cloth">
+      <section className={styles.hero} aria-label="Your run">
         <div className={`ndop-texture ${styles.heroTex}`} aria-hidden="true" />
         <div className={styles.heroCopy}>
           <p className={styles.heroDay}>Day {dayNumber} of your plan</p>
@@ -145,7 +145,7 @@ async function Dashboard() {
         </div>
         <figure className={styles.cloth}>
           <figcaption>
-            Your cloth, last 12 weeks
+            Last 12 weeks
             <small>A good day is 80% or more of the timetable ticked.</small>
           </figcaption>
           <Calendar days={days} today={today} since={from} />
