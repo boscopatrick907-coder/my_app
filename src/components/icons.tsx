@@ -49,3 +49,9 @@ export const IconBook = (p: P) => (
 export const IconExternal = (p: P) => (
   <svg {...base} {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
 );
+export const IconDownload = (p: P) => (
+  <svg {...base} {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>
+);
+export const IconMore = (p: P) => (
+  <svg {...base} {...p}><path d="M12 3 21 12 12 21 3 12Z" /><path d="M12 8.5 15.5 12 12 15.5 8.5 12Z" /></svg>
+);

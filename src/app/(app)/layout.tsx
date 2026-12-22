@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { RailNav, SignOutButton, TabBar } from "@/components/nav";
 import { Mark } from "@/components/ndop";
+import { InstallButton } from "@/components/pwa";
 import styles from "@/components/shell.module.css";
 import { getUser } from "@/lib/session";
 
@@ -35,12 +36,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<div className={styles.who}>&nbsp;</div>}>
             <Who />
           </Suspense>
+          <InstallButton className={`btn btn-ghost btn-sm ${styles.signOut}`} />
           <SignOutButton />
         </div>
       </aside>
       <header className={styles.topbar}>
         <Wordmark />
-        <SignOutButton compact />
+        <InstallButton compact />
       </header>
       <main className={styles.main}>
         <div className={styles.inner}>{children}</div>

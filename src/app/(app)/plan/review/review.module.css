@@ -66,6 +66,6 @@
 .chips button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); }
 
 @media (max-width: 440px) {
-  .scale { gap: 3px; }
-  .scale button { min-height: 36px; font-size: 13px; border-radius: 7px; }
+  .scale { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .scale button { min-height: 44px; font-size: 15px; border-radius: 8px; }
 }

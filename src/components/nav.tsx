@@ -4,16 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
-import { IconChart, IconClock, IconLevels, IconLogout, IconSun, IconTarget, IconWallet } from "./icons";
+import { IconChart, IconClock, IconLevels, IconLogout, IconMore, IconSun, IconTarget, IconWallet } from "./icons";
 import styles from "./shell.module.css";
 
 const LINKS = [
-  { href: "/today", label: "Today", Icon: IconSun, tab: true },
-  { href: "/plan", label: "Plan", Icon: IconLevels, tab: true },
-  { href: "/money", label: "Money", Icon: IconWallet, tab: true },
-  { href: "/dashboard", label: "Dashboard", Icon: IconChart, tab: true },
-  { href: "/goals", label: "Goals", Icon: IconTarget, tab: true },
-  { href: "/routine", label: "Timetable", Icon: IconClock, tab: false },
+  { href: "/today", label: "Today", Icon: IconSun },
+  { href: "/plan", label: "Plan", Icon: IconLevels },
+  { href: "/money", label: "Money", Icon: IconWallet },
+  { href: "/dashboard", label: "Dashboard", Icon: IconChart },
+  { href: "/goals", label: "Goals", Icon: IconTarget },
+  { href: "/routine", label: "Timetable", Icon: IconClock },
 ] as const;
 
 export function RailNav() {
@@ -30,12 +30,21 @@ export function RailNav() {
   );
 }
 
+/** Phone tabs: the four daily screens, then More for goals, timetable and settings. */
+const TABS = [
+  { href: "/today", label: "Today", Icon: IconSun, match: ["/today"] },
+  { href: "/plan", label: "Plan", Icon: IconLevels, match: ["/plan"] },
+  { href: "/money", label: "Money", Icon: IconWallet, match: ["/money"] },
+  { href: "/dashboard", label: "Stats", Icon: IconChart, match: ["/dashboard"] },
+  { href: "/more", label: "More", Icon: IconMore, match: ["/more", "/goals", "/routine"] },
+] as const;
+
 export function TabBar() {
   const path = usePathname();
   return (
     <nav aria-label="Main" className={styles.tabbar}>
-      {LINKS.filter((l) => l.tab).map(({ href, label, Icon }) => (
-        <Link key={href} href={href} className={styles.tab} aria-current={path.startsWith(href) ? "page" : undefined}>
+      {TABS.map(({ href, label, Icon, match }) => (
+        <Link key={href} href={href} className={styles.tab} aria-current={match.some((m) => path.startsWith(m)) ? "page" : undefined}>
           <Icon />
           <span>{label}</span>
         </Link>

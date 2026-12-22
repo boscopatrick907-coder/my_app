@@ -192,3 +192,17 @@ dialog.sheet::backdrop { background: rgb(10 12 40 / .55); }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3Cpath d='M36 27 45 36 36 45 27 36Z'/%3E%3Ccircle cx='0' cy='0' r='9'/%3E%3Ccircle cx='72' cy='0' r='9'/%3E%3Ccircle cx='0' cy='72' r='9'/%3E%3Ccircle cx='72' cy='72' r='9'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='72' cy='0' r='3'/%3E%3Ccircle cx='0' cy='72' r='3'/%3E%3Ccircle cx='72' cy='72' r='3'/%3E%3Cpath d='M30 4h12M30 9h12M30 63h12M30 68h12M4 30v12M9 30v12M63 30v12M68 30v12'/%3E%3C/svg%3E");
   background-size: 72px 72px;
 }
+
+/* Phone app feel: no grey tap flash, no rubber-band pull on the page, firm press feedback,
+   and thumb-sized targets wherever the pointer is a finger. */
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; }
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .btn { min-height: 48px; }
+  .btn-sm { min-height: 44px; }
+  .btn:active, .icon-btn:active, .tick:active { transform: scale(.96); }
+}
+@media (display-mode: standalone) {
+  body { user-select: none; -webkit-user-select: none; }
+  input, textarea, [contenteditable], p, li, blockquote { user-select: text; -webkit-user-select: text; }
+}

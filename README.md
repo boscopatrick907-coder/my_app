@@ -27,6 +27,16 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
 
 "Ndop at night", after the indigo royal cloth of the Cameroon Grassfields: white geometric motifs on deep indigo, brass for every kept promise, camwood red for the block happening now. Dark is the only theme. Today's header is a strip of motifs, one per timetable block, that fill in brass as you tick them; the dashboard shows twelve weeks of days as lozenges. Type: Anybody (display, variable width) and Hanken Grotesk. Chart colours are Grassfields hues (bead blue, brass, river blue, camwood red, plum, palm green) in a fixed order, checked for colour-blind separation against the card colour.
 
+
+## Install it on your phone
+
+ma_app is a progressive web app: it installs from the browser and then opens like any other app, full screen, with its own icon.
+
+- **Android (Chrome):** open the site, tap **Install app** at the top (or **⋮ → Install app**).
+- **iPhone (Safari):** tap **Share → Add to Home Screen**.
+
+The service worker (`public/sw.js`) keeps the build files on the phone so it opens fast, and shows `public/offline.html` when there is no connection. Pages and ticks always come from the server.
+
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router, Cache Components, Server Actions, `proxy.ts`)
