@@ -1,4 +1,9 @@
-.figTitle { font-weight: 700; font-size: 16px; color: var(--ink); }
+.figTitle { font-weight: 700; font-size: 16px; color: var(--ink); margin: 0; }
+/* A brass lozenge marks every chart title: the same motif as the ticks. */
+.figTitle::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 0 2px; vertical-align: .14em;
+  background: var(--accent); border-radius: 1.5px; transform: rotate(45deg);
+}
 
 /* ---------- donut ---------- */
 .donutFig { margin: 0; display: grid; gap: 14px; align-content: start; }

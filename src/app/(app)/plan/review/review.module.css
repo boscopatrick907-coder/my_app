@@ -25,10 +25,10 @@
 }
 .scale button:hover { border-color: var(--ink); color: var(--ink); }
 .scale button[data-under] { background: var(--surface-2); color: var(--ink); border-color: transparent; }
-.scale button[aria-checked="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.scale button[aria-checked="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); }
 .scale button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .met { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; color: var(--muted); cursor: pointer; }
-.met input { width: 20px; height: 20px; margin: 0; accent-color: var(--good); }
+.met input { margin-top: 0; }
 .met b { color: var(--ink); font-weight: 600; }
 
 .extra { padding: 18px 20px; display: grid; gap: 14px; max-width: 820px; }
@@ -63,7 +63,7 @@
 .ready li { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { min-height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.chips button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chips button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--sel-bg); }
 
 @media (max-width: 440px) {
   .scale { gap: 3px; }

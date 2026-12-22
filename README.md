@@ -25,7 +25,7 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
 
 ### Design
 
-"Ndop", after the indigo royal cloth of the Cameroon Grassfields: white geometric motifs on indigo, with brass. Today's header is a strip of motifs, one per timetable block, that fill in brass as you tick them. Type: Anybody (display, variable width) and Hanken Grotesk.
+"Ndop", after the indigo royal cloth of the Cameroon Grassfields: white geometric motifs on indigo, with brass. Charts use Grassfields colours (bead blue, brass, river blue, camwood red, plum, palm green), checked for colour-blind separation. The dashboard opens on your "cloth": 12 weeks of days as lozenges that fill brass as you keep them. Today's header is a strip of motifs, one per timetable block, that fill in brass as you tick them. Type: Anybody (display, variable width) and Hanken Grotesk.
 
 ## Stack
 

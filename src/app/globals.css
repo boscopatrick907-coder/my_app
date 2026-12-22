@@ -6,7 +6,8 @@
 
   Indigo  #1B2470  brand surfaces (rail, hero, focus)     Brass  #D9A23A  accent: now, focus, levels
   Cloth   #ECEEF5  page                                     Ink    #0E1236  text
-  Chart series keep their validated categorical order and card surfaces (see src/lib/areas.ts).
+  Chart series: Grassfields hues in a fixed order, checked for colour-blind separation
+  on adjacent pairs against the card surfaces (see src/lib/areas.ts).
 */
 :root {
   color-scheme: light;
@@ -25,12 +26,20 @@
   --danger: #c02c2c;
   --empty: #e4e6f0;
 
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-4: #f2a600;
-  --series-5: #ee7fac;
-  --series-6: #008a17;
+  /* Grassfields: bead blue, brass, river blue, camwood red, plum, palm green */
+  --series-1: #3a5bd9;
+  --series-2: #b57c06;
+  --series-3: #1592b8;
+  --series-4: #c4452c;
+  --series-5: #8d4aa6;
+  --series-6: #2e8b57;
+
+  --camwood: #a8432c;
+  --field: #f6f7fb;
+  --field-line: #c9cddd;
+  --sel-bg: var(--indigo);
+  --sel-ink: #ffffff;
+  --lift: 0 1px 0 rgb(14 18 54 / .04), 0 12px 28px -20px rgb(14 18 54 / .45);
 
   --radius-lg: 12px;
   --radius: 8px;
@@ -53,12 +62,19 @@
     --accent-ink: #e9b95e;
     --indigo-deep: #0d1240;
 
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --series-3: #00a888;
-    --series-4: #d28e05;
-    --series-5: #e24d8b;
-    --series-6: #0aac23;
+    --series-1: #6d88f2;
+    --series-2: #dba63c;
+    --series-3: #28b2c4;
+    --series-4: #e66a4f;
+    --series-5: #a86fd0;
+    --series-6: #9ad37a;
+
+    --camwood: #e66a4f;
+    --field: #0f1330;
+    --field-line: #343b72;
+    --sel-bg: var(--accent);
+    --sel-ink: var(--indigo-deep);
+    --lift: 0 1px 0 rgb(0 0 0 / .35), 0 14px 30px -20px rgb(0 0 0 / .9);
   }
 }
 
@@ -133,16 +149,36 @@ h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-stret
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
 .icon-btn svg { width: 20px; height: 20px; }
 
-.field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); font-weight: 500; }
+.field { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink); font-weight: 600; }
 .input {
-  width: 100%; min-height: 44px; padding: 0 12px; border-radius: 7px;
-  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px;
+  width: 100%; min-height: 46px; padding: 0 12px; border-radius: 6px 6px 2px 2px;
+  border: 1px solid transparent; border-bottom: 2px solid var(--field-line);
+  background: var(--field); color: var(--ink); font-size: 16px; font-weight: 500;
+  transition: border-color .15s, background .15s, box-shadow .15s;
 }
-.input:focus { outline: 2px solid var(--accent-ink); outline-offset: 0; border-color: transparent; }
-textarea.input { padding: 10px 12px; min-height: 80px; resize: vertical; }
-.error { color: var(--danger); font-size: 14px; }
+.input::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); font-weight: 400; }
+.input:hover { border-bottom-color: color-mix(in srgb, var(--ink) 55%, var(--field-line)); }
+.input:focus {
+  outline: none; background: var(--surface); border-color: var(--line); border-bottom-color: var(--accent-ink);
+  box-shadow: 0 6px 16px -12px rgb(14 18 54 / .5);
+}
+textarea.input { padding: 11px 12px; min-height: 80px; resize: vertical; line-height: 1.45; }
+select.input {
+  appearance: none; padding-right: 36px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+input[type="checkbox"] {
+  appearance: none; width: 22px; height: 22px; margin: 0; flex: none; display: inline-grid; place-items: center; cursor: pointer;
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, var(--line)); border-radius: 4px; transform: rotate(45deg) scale(.82); background: var(--surface);
+}
+input[type="checkbox"]::after { content: ""; width: 8px; height: 8px; border-radius: 1px; background: transparent; }
+input[type="checkbox"]:checked { border-color: var(--sel-bg); background: var(--sel-bg); }
+input[type="checkbox"]:checked::after { background: var(--sel-ink); }
+.error { color: var(--danger); font-size: 14px; font-weight: 500; }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--lift); }
+
 
 /* ---------- dialogs ---------- */
 dialog.sheet {

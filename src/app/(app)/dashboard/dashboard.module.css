@@ -4,19 +4,46 @@
 
 .grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kpis, .donuts, .goalsCard { grid-column: 1 / -1; }
+.hero, .donuts, .areasCard { grid-column: 1 / -1; }
 
-.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px; }
-@media (min-width: 760px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.kpi { padding: 16px; display: grid; align-content: start; gap: 4px; }
-.kpi b { font-size: clamp(32px, 4.4vw, 44px); font-weight: 800; line-height: 1; }
-.kpi span { color: var(--muted); font-size: 14px; line-height: 1.35; }
-.kpi small { color: var(--muted); font-size: 13px; }
-.kpi + .kpi { border-left: 1px solid var(--line); }
-@media (max-width: 759px) {
-  .kpi:nth-child(3) { border-left: 0; }
-  .kpi:nth-child(n + 3) { border-top: 1px solid var(--line); }
+/* ---------- the cloth: streak, headline numbers and 12 weeks of days ---------- */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate; color: #fff;
+  background: var(--indigo); border-radius: var(--radius-lg); border-bottom: 4px solid var(--accent);
+  display: grid; gap: 28px; padding: clamp(20px, 3vw, 32px); grid-template-columns: minmax(0, 1fr);
 }
+@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; } }
+.heroTex { position: absolute; inset: 0; z-index: -1; opacity: .1; }
+.heroCopy { display: grid; gap: 18px; align-content: start; }
+.heroDay { margin: 0; font-size: 14px; color: rgb(255 255 255 / .72); }
+.streak { margin: 0; display: flex; align-items: flex-end; gap: 14px; }
+.streak b { font-size: clamp(72px, 10vw, 120px); line-height: .8; color: var(--accent); }
+.streak span { display: grid; gap: 4px; font-size: 18px; font-weight: 600; line-height: 1.2; max-width: 12ch; padding-bottom: 4px; }
+.streak small { font-size: 13px; font-weight: 400; color: rgb(255 255 255 / .7); }
+.heroStats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+@media (min-width: 560px) and (max-width: 899px), (min-width: 1500px) { .heroStats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.heroStats div { border-top: 1px solid rgb(255 255 255 / .22); padding-top: 10px; display: grid; gap: 2px; align-content: start; }
+.heroStats dt { font-size: 12.5px; color: rgb(255 255 255 / .7); }
+.heroStats dd { margin: 0; font-family: var(--font-display); font-stretch: 80%; font-weight: 800; font-size: 28px; line-height: 1.1; }
+
+.cloth { margin: 0; display: grid; gap: 12px; padding: clamp(14px, 2vw, 20px); border-radius: 10px; background: rgb(8 11 40 / .38); border: 1px solid rgb(255 255 255 / .12); }
+.cloth figcaption { font-weight: 700; display: grid; gap: 2px; }
+.cloth figcaption small { font-weight: 400; font-size: 13px; color: rgb(255 255 255 / .7); }
+.cal { display: grid; grid-template-columns: 30px repeat(12, minmax(0, 1fr)); gap: 6px; }
+.calDay { font-size: 12px; color: rgb(255 255 255 / .62); display: flex; align-items: center; }
+/* Each day is a lozenge, filled brass by how much of it was kept. */
+.cell { aspect-ratio: 1; display: block; position: relative; }
+.cell::before {
+  content: ""; position: absolute; inset: 15%; transform: rotate(45deg); border-radius: 2px;
+  background: rgb(255 255 255 / .1);
+}
+.cell[data-l="1"]::before { background: color-mix(in srgb, var(--accent) 32%, var(--indigo)); }
+.cell[data-l="2"]::before { background: color-mix(in srgb, var(--accent) 62%, var(--indigo)); }
+.cell[data-l="3"]::before { background: var(--accent); }
+.cell[data-l="4"]::before { background: radial-gradient(circle, #fff 0 22%, var(--accent) 24%); }
+.cell[data-out]::before { background: transparent; outline: 1px dashed rgb(255 255 255 / .18); outline-offset: -1px; }
+.calKey { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: rgb(255 255 255 / .7); }
+.calKey .cell { width: 16px; }
 
 .donuts { display: grid; gap: 28px; padding: 22px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 700px) { .donuts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -26,9 +53,22 @@
 .rowHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 
 .goalBars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 16px; }
-@media (min-width: 760px) { .goalBars { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+@media (min-width: 640px) { .areaBars { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+@media (min-width: 1100px) { .areaBars { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 22px; } }
 .goalLine { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; }
 .goalLine span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .track { height: 10px; border-radius: 99px; background: var(--empty); margin-top: 6px; overflow: hidden; }
-.track i { display: block; height: 100%; border-radius: 99px; }
+.track i { display: block; height: 100%; border-radius: 99px; background: var(--g, var(--indigo-2)); }
+:root[data-theme="dark"] .track i { --g: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .track i { --g: var(--accent); } }
+.focusTag { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 18%, transparent); border-radius: 4px; padding: 1px 6px; margin-left: 8px; vertical-align: 1px; }
+.levelLine { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pips { display: inline-grid; grid-auto-flow: column; gap: 3px; }
+.pip { width: 11px; }
 .goalBars small { color: var(--muted); font-size: 13px; }
+
+.areaName { display: flex; align-items: center; min-width: 0; }
+.areaName > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focusTag { flex: none; }
+.emptyGoals { display: grid; gap: 14px; justify-items: start; margin-top: 6px; }
+.emptyGoals p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 46ch; }

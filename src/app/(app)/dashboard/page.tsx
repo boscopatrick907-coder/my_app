@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DayBars } from "@/components/day-bars";
+import { Motif } from "@/components/ndop";
 import { Donut, type Slice } from "@/components/donut";
 import chart from "@/components/charts.module.css";
 import { AREAS, area } from "@/lib/areas";
@@ -19,7 +20,7 @@ export default function DashboardPage() {
     <>
       <header className={styles.head}>
         <h1 className="display">Dashboard</h1>
-        <p>How your days and your goals are moving.</p>
+        <p>Every kept day adds a motif. Here is the cloth so far, and where your time goes.</p>
       </header>
       <Suspense fallback={<DashSkeleton />}>
         <Dashboard />
@@ -102,14 +103,53 @@ async function Dashboard() {
   const done30 = last30.reduce((a, d) => a + d.done, 0);
   const goalAvg = goals.length ? goals.reduce((a, g) => a + g.progress, 0) / goals.length : 0;
   const todayRatio = todayBlocks.length ? todayDone.length / todayBlocks.length : 0;
+  let minDone = 0;
+  let minDue = 0;
+  for (const m of mins.values()) {
+    minDone += m.done;
+    minDue += m.due;
+  }
+  const dayNumber = Math.max(1, Math.floor((Date.parse(today) - Date.parse(basics.planStart)) / 86_400_000) + 1);
 
   return (
     <div className={styles.grid}>
-      <section className={`card ${styles.kpis}`} aria-label="Key numbers">
-        <Kpi value={todayBlocks.length ? `${Math.round(todayRatio * 100)}%` : "Rest"} label={todayBlocks.length ? "of today ticked" : "nothing planned today"} />
-        <Kpi value={String(current)} label={current === 1 ? "good day in a row" : "good days in a row"} hint={`Best run: ${best}`} />
-        <Kpi value={due30 ? `${Math.round((done30 / due30) * 100)}%` : "–"} label="of blocks done in 30 days" />
-        <Kpi value={goals.length ? `${Math.round(goalAvg * 100)}%` : "–"} label={goals.length ? `average across ${goals.length} goals` : "no goals yet"} />
+      <section className={styles.hero} aria-label="Your cloth">
+        <div className={`ndop-texture ${styles.heroTex}`} aria-hidden="true" />
+        <div className={styles.heroCopy}>
+          <p className={styles.heroDay}>Day {dayNumber} of your plan</p>
+          <p className={styles.streak}>
+            <b className="figure num">{current}</b>
+            <span>
+              {current === 1 ? "good day in a row" : "good days in a row"}
+              <small>Best run: {best}</small>
+            </span>
+          </p>
+          <dl className={styles.heroStats}>
+            <div>
+              <dt>Today</dt>
+              <dd className="num">{todayBlocks.length ? `${Math.round(todayRatio * 100)}%` : "Rest"}</dd>
+            </div>
+            <div>
+              <dt>Blocks, 30 days</dt>
+              <dd className="num">{due30 ? `${Math.round((done30 / due30) * 100)}%` : "–"}</dd>
+            </div>
+            <div>
+              <dt>Minimums, 30 days</dt>
+              <dd className="num">{minDue ? `${Math.round((minDone / minDue) * 100)}%` : "–"}</dd>
+            </div>
+            <div>
+              <dt>{goals.length ? `${goals.length} goals` : "Goals"}</dt>
+              <dd className="num">{goals.length ? `${Math.round(goalAvg * 100)}%` : "–"}</dd>
+            </div>
+          </dl>
+        </div>
+        <figure className={styles.cloth}>
+          <figcaption>
+            Your cloth, last 12 weeks
+            <small>A good day is 80% or more of the timetable ticked.</small>
+          </figcaption>
+          <Calendar days={days} today={today} since={from} />
+        </figure>
       </section>
 
       <section className={`card ${styles.donuts}`} aria-label="Breakdown by area">
@@ -118,24 +158,14 @@ async function Dashboard() {
         <Donut title="Effort, last 30 days" slices={effortSlices} centerValue={String(effortTotal)} centerLabel="blocks ticked" emptyText="Tick a block to start" />
       </section>
 
-      <section className={`card ${styles.pad}`}>
-        <DayBars days={last14} today={today} />
-      </section>
-
-      <section className={`card ${styles.pad}`}>
-        <h2 className={chart.figTitle}>Last 12 weeks</h2>
-        <p className={styles.sub}>A good day means 80% or more of the timetable ticked.</p>
-        <Calendar days={days} today={today} since={from} />
-      </section>
-
-      <section className={`card ${styles.pad} ${styles.goalsCard}`}>
+      <section className={`card ${styles.pad} ${styles.areasCard}`}>
         <div className={styles.rowHead}>
-          <h2 className={chart.figTitle}>Life areas: daily minimums, last 30 days</h2>
+          <h2 className={chart.figTitle}>Daily minimums by life area, last 30 days</h2>
           <Link href="/plan" className="btn btn-sm">
             Open plan
           </Link>
         </div>
-        <ul className={styles.goalBars}>
+        <ul className={`${styles.goalBars} ${styles.areaBars}`}>
           {LIFE_AREAS.map((a) => {
             const m = mins.get(a.id);
             const pct = m && m.due ? Math.round((m.done / m.due) * 100) : null;
@@ -143,15 +173,22 @@ async function Dashboard() {
             return (
               <li key={a.id}>
                 <div className={styles.goalLine}>
-                  <span>{a.name}</span>
+                  <span className={styles.areaName}>
+                    <span>{a.name}</span>
+                    {basics.focus.includes(a.id) && <em className={styles.focusTag}>Focus</em>}
+                  </span>
                   <b className="num">{pct === null ? "–" : `${pct}%`}</b>
                 </div>
-                <div className={styles.track} role="progressbar" aria-label={`${a.name} daily minimums`} aria-valuenow={pct ?? 0} aria-valuemin={0} aria-valuemax={100}>
-                  {!!pct && <i style={{ width: `${pct}%`, background: "var(--series-1)" }} />}
+                <div className={styles.track} role="progressbar" aria-label={`${a.name}: daily minimums done`} aria-valuenow={pct ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                  {!!pct && <i style={{ width: `${pct}%` }} />}
                 </div>
-                <small>
+                <small className={styles.levelLine}>
+                  <span className={styles.pips} aria-hidden="true">
+                    {[1, 2, 3, 4].map((n) => (
+                      <Motif key={n} kind={0} tone="light" on={n <= lv} className={styles.pip} />
+                    ))}
+                  </span>
                   Level {lv}: {LEVELS[lv - 1].name}
-                  {basics.focus.includes(a.id) ? ", focus this month" : ""}
                 </small>
               </li>
             );
@@ -159,7 +196,11 @@ async function Dashboard() {
         </ul>
       </section>
 
-      <section className={`card ${styles.pad} ${styles.goalsCard}`}>
+      <section className={`card ${styles.pad}`}>
+        <DayBars days={last14} today={today} />
+      </section>
+
+      <section className={`card ${styles.pad}`}>
         <div className={styles.rowHead}>
           <h2 className={chart.figTitle}>Goals</h2>
           <Link href="/goals" className="btn btn-sm">
@@ -167,7 +208,12 @@ async function Dashboard() {
           </Link>
         </div>
         {goals.length === 0 ? (
-          <p className={styles.sub}>Set your first goal and its progress shows up here.</p>
+          <div className={styles.emptyGoals}>
+            <p>A goal turns an area into something you can finish: a project shipped, a client signed, an exam passed.</p>
+            <Link href="/goals" className="btn btn-primary btn-sm">
+              Set my first goal
+            </Link>
+          </div>
         ) : (
           <ul className={styles.goalBars}>
             {[...goals]
@@ -194,16 +240,6 @@ async function Dashboard() {
   );
 }
 
-function Kpi({ value, label, hint }: { value: string; label: string; hint?: string }) {
-  return (
-    <div className={styles.kpi}>
-      <b className="display num">{value}</b>
-      <span>{label}</span>
-      {hint && <small>{hint}</small>}
-    </div>
-  );
-}
-
 function Calendar({ days, today, since }: { days: DayScore[]; today: string; since: string }) {
   const byDay = new Map(days.map((d) => [d.day, d]));
   const start = addDays(today, -(weekdayIndex(today) + 77));
@@ -211,7 +247,7 @@ function Calendar({ days, today, since }: { days: DayScore[]; today: string; sin
   const cells = [];
   for (let row = 0; row < 7; row++) {
     cells.push(
-      <span key={`l${row}`} className={chart.calDay}>
+      <span key={`l${row}`} className={styles.calDay}>
         {row % 2 === 0 ? DAY_NAMES[row].slice(0, 3) : ""}
       </span>,
     );
@@ -223,7 +259,7 @@ function Calendar({ days, today, since }: { days: DayScore[]; today: string; sin
       cells.push(
         <span
           key={d}
-          className={chart.cell}
+          className={styles.cell}
           data-out={out || rest || undefined}
           data-l={out || !s ? 0 : level(s.ratio)}
           title={out ? undefined : `${formatDay(d, { weekday: "short", day: "numeric", month: "short" })}: ${rest ? "nothing planned" : `${Math.round((s?.ratio ?? 0) * 100)}%`}`}
@@ -233,13 +269,13 @@ function Calendar({ days, today, since }: { days: DayScore[]; today: string; sin
   }
   return (
     <>
-      <div className={chart.cal} role="img" aria-label="Daily completion for the last 12 weeks">
+      <div className={styles.cal} role="img" aria-label="Daily completion for the last 12 weeks">
         {cells}
       </div>
-      <div className={chart.calKey} aria-hidden="true">
-        <span>None</span>
+      <div className={styles.calKey} aria-hidden="true">
+        <span>Nothing</span>
         {[0, 1, 2, 3, 4].map((l) => (
-          <span key={l} className={chart.cell} data-l={l} />
+          <span key={l} className={styles.cell} data-l={l} />
         ))}
         <span>Every block</span>
       </div>
@@ -250,7 +286,7 @@ function Calendar({ days, today, since }: { days: DayScore[]; today: string; sin
 function DashSkeleton() {
   return (
     <div className={styles.grid} aria-busy="true" aria-label="Loading dashboard">
-      <div className={`skeleton ${styles.kpis}`} style={{ height: 120 }} />
+      <div className={`skeleton ${styles.hero}`} style={{ height: 300 }} />
       <div className={`skeleton ${styles.donuts}`} style={{ height: 420 }} />
       <div className="skeleton" style={{ height: 260 }} />
       <div className="skeleton" style={{ height: 260 }} />

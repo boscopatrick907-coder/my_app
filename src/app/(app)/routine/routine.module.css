@@ -12,12 +12,12 @@
   font-weight: 600; font-size: 14px; color: var(--muted);
 }
 .days button:hover { color: var(--ink); background: var(--surface-2); }
-.days button[aria-pressed="true"] { background: var(--indigo); color: #fff; }
+.days button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); }
 .days button[data-today]::after {
   content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent);
 }
 @media (prefers-color-scheme: dark) {
-  .days button[aria-pressed="true"] { background: var(--ink); color: var(--indigo); }
+  .days button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); }
 }
 
 .sheetCard { padding: 8px 22px 22px; }
@@ -59,7 +59,7 @@
 .dayPick button {
   min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 14px;
 }
-.dayPick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.dayPick button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--sel-bg); color: var(--sel-ink); }
 .presets { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px -6px 0; }
 .presets .btn { color: var(--muted); }
 

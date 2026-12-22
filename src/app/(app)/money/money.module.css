@@ -12,7 +12,7 @@
 .add h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 .seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; }
-.seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.seg button[aria-checked="true"] { background: var(--sel-bg); color: var(--sel-ink); }
 .addRow { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 @media (max-width: 420px) { .addRow { grid-template-columns: minmax(0, 1fr); } }
 .amount { position: relative; display: block; }

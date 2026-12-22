@@ -82,7 +82,7 @@
 .takeaway { margin: 4px 0 0; font-size: 13.5px; padding-left: 10px; border-left: 2px solid var(--accent); }
 .tabs { display: flex; gap: 4px; margin-top: 12px; padding: 3px; background: var(--surface-2); border-radius: var(--radius); width: fit-content; max-width: 100%; }
 .tabs button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
-.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.tabs button[aria-selected="true"] { background: var(--sel-bg); color: var(--sel-ink); }
 .bookText { display: grid; gap: 1px; min-width: 0; }
 .bookText b { font-weight: 600; font-size: 15px; }
 .bookText small { color: var(--muted); font-size: 12.5px; }
@@ -126,7 +126,7 @@
 .seg legend { font-size: 14px; color: var(--muted); font-weight: 500; padding: 0; margin-bottom: 6px; }
 .seg > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 .seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.seg button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); }
 .formHint { margin: -4px 0 0; color: var(--muted); font-size: 14px; }
 .opt { font-weight: 400; }
 .codePanel { border-top: 4px solid var(--indigo); }
