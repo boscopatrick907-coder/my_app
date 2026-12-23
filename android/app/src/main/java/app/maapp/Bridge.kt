@@ -38,7 +38,9 @@ class Bridge(private val activity: MainActivity) {
         if (!trusted()) return "{}"
         val active = Focus.active(ctx)
         return JSONObject()
-            .put("enabled", BlockerService.isEnabled(ctx))
+            .put("enabled", Perms.ready(ctx))
+            .put("usageAccess", Perms.usageAccess(ctx))
+            .put("overlay", Perms.overlay(ctx))
             .put("blockedCount", Focus.blocked(ctx).size)
             .put("blocks", JSONArray(Focus.blocksJson(ctx)))
             .put("lastSync", Focus.lastSync(ctx))
@@ -91,13 +93,27 @@ class Bridge(private val activity: MainActivity) {
         Focus.sync(ctx) { ok -> activity.runOnUiThread { activity.js("window.maFocusSynced && window.maFocusSynced($ok)") } }
     }
 
+    /** Usage access: lets the guard see which app is in front. */
     @JavascriptInterface
-    fun openAccessibilitySettings() {
+    fun openUsageAccess() {
         if (!trusted()) return
-        activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val pkg = Uri.parse("package:" + ctx.packageName)
+        val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { activity.startActivity(direct) }.onFailure {
+            activity.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
-    /** App info, where Android 13+ hides "Allow restricted settings" in the ⋮ menu. */
+    /** Display over other apps: lets the block screen open on top of a blocked app. */
+    @JavascriptInterface
+    fun openOverlaySettings() {
+        if (!trusted()) return
+        activity.startActivity(
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    /** App info: battery settings, notifications. */
     @JavascriptInterface
     fun openAppInfo() {
         if (!trusted()) return

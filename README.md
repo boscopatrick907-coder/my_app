@@ -31,9 +31,10 @@ A daily timetable, goal tracker and dashboard in one app. You tick each block of
 ## Android app and focus blocker
 
 `android/` is a small Kotlin app (no libraries, about 40 KB): the live site in a WebView, plus a focus
-blocker. During timetable blocks marked **Focus time**, or a "Focus now" session, an accessibility
-service sends the apps you chose back to the home screen and shows a block screen instead. A
-30-second wait gives a 5-minute pass. The blocker only reads which app is opening.
+blocker. During timetable blocks marked **Focus time**, or a "Focus now" session, a foreground
+service (`GuardService`) checks the app in front once a second with Usage access and covers the
+apps you chose with a block screen ("Display over other apps"). A 30-second wait gives a 5-minute
+pass. It does not use Accessibility: Play Protect blocks downloaded apps that ask for it.
 
 - `GET /api/focus` gives the signed-in user's focus blocks; the app copies them on open and every 3 hours.
 - The Focus page (`/focus`) talks to the phone through `window.MaAndroid` (see `Bridge.kt`), and offers

@@ -14,11 +14,14 @@ type Bridge = {
   setBlocked(json: string): void;
   startFocus(minutes: number): void;
   sync(): void;
-  openAccessibilitySettings(): void;
+  openUsageAccess?: () => void;
+  openOverlaySettings?: () => void;
   openAppInfo(): void;
 };
 type Status = {
   enabled: boolean;
+  usageAccess?: boolean;
+  overlay?: boolean;
   blockedCount: number;
   blocks: { title: string; days: number; startMin: number; endMin: number }[];
   lastSync: number;
@@ -177,22 +180,48 @@ function OnPhone({ bridge }: { bridge: Bridge }) {
       {!status.enabled && (
         <section className={`card ${styles.setup}`}>
           <h2>Switch on the blocker</h2>
-          <p>
-            Android asks you to allow it once. In <b>Accessibility</b>, open <b>Installed apps</b> (or <b>Downloaded apps</b>), tap <b>ma_app focus blocker</b> and switch it on.
-          </p>
-          <button type="button" className="btn btn-primary" onClick={() => bridge.openAccessibilitySettings()}>
-            Open Accessibility settings
-          </button>
-          <details className={styles.help}>
-            <summary>The switch is grey and won&rsquo;t turn on</summary>
-            <p>
-              Android 13 and newer lock this for apps installed from a file. Open <b>App info</b>, tap <b>⋮</b> at the top right, then <b>Allow restricted settings</b>. Come back and try again.
-            </p>
-            <button type="button" className="btn" onClick={() => bridge.openAppInfo()}>
-              Open App info
-            </button>
-          </details>
+          <p>Android asks you to allow two things, once each. Tap a step, find <b>ma_app</b>, switch it on, then come back.</p>
+          <ol className={styles.perms}>
+            <li data-done={status.usageAccess || undefined}>
+              <span>
+                <b>Usage access</b>
+                <small>Lets ma_app see which app is open during focus time.</small>
+              </span>
+              {status.usageAccess ? (
+                <em>On</em>
+              ) : (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => bridge.openUsageAccess?.()}>
+                  Allow
+                </button>
+              )}
+            </li>
+            <li data-done={status.overlay || undefined}>
+              <span>
+                <b>Display over other apps</b>
+                <small>Lets the focus screen open on top of a blocked app.</small>
+              </span>
+              {status.overlay ? (
+                <em>On</em>
+              ) : (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => bridge.openOverlaySettings?.()}>
+                  Allow
+                </button>
+              )}
+            </li>
+          </ol>
         </section>
+      )}
+
+      {status.enabled && (
+        <details className={`card ${styles.help}`}>
+          <summary>Blocker stops working after a while?</summary>
+          <p>
+            Some phones (Tecno, Infinix, itel, Xiaomi) close apps to save battery. Open <b>App info</b>, then <b>Battery</b>, and choose <b>Unrestricted</b> (or <b>No restrictions</b>). The notification &ldquo;Focus guard is on&rdquo; shows it is running.
+          </p>
+          <button type="button" className="btn" onClick={() => bridge.openAppInfo()}>
+            Open App info
+          </button>
+        </details>
       )}
 
       <section className={`card ${styles.blocks}`}>

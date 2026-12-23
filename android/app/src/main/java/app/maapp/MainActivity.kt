@@ -72,6 +72,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Focus.sync(this)
+        GuardService.ensure(this)
+        askForNotificationsOnce()
         js("window.maFocusRefresh && window.maFocusRefresh()")
     }
 
@@ -90,6 +92,17 @@ class MainActivity : Activity() {
 
     private fun back() {
         if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+    }
+
+    /** The guard shows "Study until 06:30" in a notification; Android 13+ asks once to allow it. */
+    private fun askForNotificationsOnce() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || !Perms.ready(this)) return
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        if (prefs.getBoolean("askedNotifications", false)) return
+        prefs.edit().putBoolean("askedNotifications", true).apply()
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
     }
 
     fun js(code: String) = web.evaluateJavascript(code, null)

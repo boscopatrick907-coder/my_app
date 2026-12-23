@@ -17,7 +17,7 @@
 .setup { padding: 18px; display: grid; gap: 12px; justify-items: start; border-color: var(--camwood); }
 .setup h2, .blocks h2, .apps h2 { margin: 0; font-size: 18px; }
 .setup p { margin: 0; }
-.help { width: 100%; border-top: 1px solid var(--line); padding-top: 10px; }
+.help { padding: 6px 18px 14px; }
 .help summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .help p { margin: 4px 0 12px; color: var(--muted); }
 
@@ -38,3 +38,11 @@
 
 .steps { margin: 0; padding: 18px 18px 18px 38px; display: grid; gap: 12px; }
 .steps li::marker { font-weight: 700; color: var(--indigo); }
+
+.perms { list-style: none; margin: 0; padding: 0; width: 100%; counter-reset: step; }
+.perms li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); counter-increment: step; }
+.perms li::before { content: counter(step); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--surface-2); color: var(--indigo); }
+.perms li[data-done]::before { content: "✓"; background: var(--indigo); color: #fff; }
+.perms span { display: grid; gap: 2px; }
+.perms small { color: var(--muted); font-size: 13.5px; }
+.perms em { font-style: normal; font-weight: 700; color: var(--good); font-size: 14px; }
