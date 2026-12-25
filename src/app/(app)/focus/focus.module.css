@@ -46,3 +46,6 @@
 .perms span { display: grid; gap: 2px; }
 .perms small { color: var(--muted); font-size: 13.5px; }
 .perms em { font-style: normal; font-weight: 700; color: var(--good); font-size: 14px; }
+.grey { width: 100%; border-top: 1px solid var(--line); padding-top: 4px; }
+.grey summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.grey p { margin: 4px 0 12px; color: var(--muted); }

@@ -209,6 +209,15 @@ function OnPhone({ bridge }: { bridge: Bridge }) {
               )}
             </li>
           </ol>
+          <details className={styles.grey}>
+            <summary>The switch is grey (&ldquo;restricted setting&rdquo;)</summary>
+            <p>
+              Android locks these switches for apps installed from a file. Open <b>App info</b>, tap <b>⋮</b> at the top right, then <b>Allow restricted settings</b> and confirm with your PIN or fingerprint. Then tap <b>Allow</b> again here.
+            </p>
+            <button type="button" className="btn" onClick={() => bridge.openAppInfo()}>
+              Open App info
+            </button>
+          </details>
         </section>
       )}
 
