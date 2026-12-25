@@ -83,3 +83,36 @@
   .time { font-size: 15px; }
   .detail, .counter { margin-left: 0; }
 }
+
+/* now card in the hero */
+.headline { font-size: clamp(30px, 6vw, 56px); margin-top: 6px; }
+.heroInner { gap: 18px; }
+.nowCard {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px;
+  background: var(--surface); color: var(--ink); border-radius: var(--radius-lg); padding: 16px 16px 14px 18px;
+  box-shadow: inset 5px 0 0 var(--camwood);
+}
+.nowText { display: grid; gap: 2px; min-width: 0; }
+.nowText small { font-size: 13.5px; font-weight: 700; color: var(--camwood); }
+.nowText b { font-family: var(--font-display), sans-serif; font-stretch: 104%; font-size: 24px; font-weight: 780; line-height: 1.15; }
+.nowText span { font-size: 14.5px; color: var(--muted); }
+.nowTick { width: 52px; height: 52px; }
+.next { grid-column: 1 / -1; margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+.next b { color: var(--ink); font-weight: 600; }
+.score { margin: 0; font-size: 15px; color: rgb(255 255 255 / .85); display: block; }
+.score b { font-size: 15px; color: #fff; font-weight: 700; }
+.heroBottom { gap: 10px; }
+@media (min-width: 760px) { .heroBottom { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; } }
+
+.earlier { border-bottom: 1px solid var(--line); }
+.earlier > summary {
+  list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 12px; font-weight: 600; color: var(--muted);
+}
+.earlier > summary::-webkit-details-marker { display: none; }
+.earlier > summary .num { font-size: 14px; font-weight: 500; margin-left: auto; }
+.earlier > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 2px 0 0; }
+.earlier[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.earlier .row:last-child { border-bottom: 0; }
+.editLine { margin: 10px 0 0; }
+.editLine a { color: var(--muted); }

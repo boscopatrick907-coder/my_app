@@ -3,8 +3,14 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setCheckin } from "@/app/actions";
-import { IconCheck, IconChevron, IconMinus, IconPlus } from "@/components/icons";
+import {
+  IconCheck,
+  IconChevron,
+  IconMinus,
+  IconPlus,
+} from "@/components/icons";
 import { ClothStrip } from "@/components/ndop";
+import { Tabs } from "@/components/tabs";
 import { area } from "@/lib/areas";
 import { formatDay, formatTime } from "@/lib/dates";
 import styles from "./today.module.css";
@@ -35,21 +41,24 @@ export function TodayBoard(props: {
   /** Day N of the life plan, counting from the day it started. */
   dayNumber: number | null;
   blocks: BoardBlock[];
-  /** Shown between the sky and the timetable. */
+  /** Shown between the sky and the tabs: the Sunday review, today's top task. */
   top?: React.ReactNode;
-  /** Shown after the timetable. */
-  bottom?: React.ReactNode;
+  habits: React.ReactNode;
+  habitCount: string;
+  journal: React.ReactNode;
+  journalDone: boolean;
 }) {
   const { day, today, nowMin, prevDay, nextDay, firstName } = props;
   const [blocks, applyPatch] = useOptimistic(props.blocks, (state, p: Patch) =>
-    state.map((b) => (b.id === p.id ? { ...b, done: p.done, value: p.value } : b)),
+    state.map((b) =>
+      b.id === p.id ? { ...b, done: p.done, value: p.value } : b,
+    ),
   );
   const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   const tracked = blocks.filter((b) => b.tracked);
   const done = tracked.filter((b) => b.done).length;
-  const ratio = tracked.length ? done / tracked.length : 0;
   const isToday = day === today;
 
   function save(b: BoardBlock, next: Patch) {
@@ -72,6 +81,106 @@ export function TodayBoard(props: {
             : "Nothing ticked yet"
           : `${tracked.length - done} to go`;
 
+  const nowBlock =
+    nowMin == null
+      ? null
+      : (blocks.find((b) => nowMin >= b.startMin && nowMin < b.endMin) ?? null);
+  const nextBlock =
+    nowMin == null ? null : (blocks.find((b) => b.startMin > nowMin) ?? null);
+  const tick = (b: BoardBlock) =>
+    save(b, {
+      id: b.id,
+      done: !b.done,
+      value: !b.done ? (b.value ?? (b.unit ? b.target : null)) : null,
+    });
+
+  const row = (b: BoardBlock) => {
+    const a = area(b.area);
+    const now = nowMin != null && nowMin >= b.startMin && nowMin < b.endMin;
+    const long = b.endMin - b.startMin >= 30;
+    return (
+      <li
+        key={b.id}
+        className={styles.row}
+        data-done={b.done || undefined}
+        data-rest={!b.tracked || undefined}
+        data-now={now || undefined}
+        style={{ "--c": a.color } as React.CSSProperties}
+      >
+        <div className={`${styles.time} num`}>
+          {formatTime(b.startMin)}
+          {long && <small>to {formatTime(b.endMin)}</small>}
+        </div>
+        <div className={styles.body}>
+          <div className={styles.title}>
+            <span className={styles.dot} aria-hidden="true" />
+            {b.title}
+            {now && <span className={styles.now}>Now</span>}
+          </div>
+          {b.detail && <p className={styles.detail}>{b.detail}</p>}
+          {b.unit && b.tracked && (
+            <Counter
+              block={b}
+              onChange={(value) =>
+                save(b, {
+                  id: b.id,
+                  done: value > 0,
+                  value: value > 0 ? value : null,
+                })
+              }
+            />
+          )}
+        </div>
+        {b.tracked ? (
+          <button
+            type="button"
+            className="tick"
+            aria-pressed={b.done}
+            aria-label={`${b.title}: ${b.done ? "done" : "not done"}`}
+            onClick={() => tick(b)}
+          >
+            <IconCheck />
+          </button>
+        ) : (
+          <span className={styles.restTag}>{a.name}</span>
+        )}
+      </li>
+    );
+  };
+  const earlier =
+    isToday && nowMin != null ? blocks.filter((b) => b.endMin <= nowMin) : [];
+  const later = blocks.filter((b) => !earlier.includes(b));
+  const timetable = (
+    <>
+      {earlier.length > 0 && (
+        <details className={styles.earlier}>
+          <summary>
+            Earlier today
+            <span className="num">
+              {earlier.filter((b) => b.done).length} of{" "}
+              {earlier.filter((b) => b.tracked).length} ticked
+            </span>
+          </summary>
+          <ol className={styles.list}>{earlier.map(row)}</ol>
+        </details>
+      )}
+      <ol className={styles.list}>{later.map(row)}</ol>
+      {blocks.length === 0 && (
+        <div className={`card ${styles.empty}`}>
+          <p>No blocks run on this day.</p>
+          <Link className="btn" href="/routine">
+            Edit my timetable
+          </Link>
+        </div>
+      )}
+      <p className={styles.editLine}>
+        <Link href="/routine" className="btn btn-ghost btn-sm">
+          Change my timetable
+        </Link>
+      </p>
+    </>
+  );
+
   return (
     <>
       <section className={styles.hero}>
@@ -80,13 +189,21 @@ export function TodayBoard(props: {
           <div className={styles.skyTop}>
             <div>
               <p className={styles.date}>
-                {isToday ? `Today, ${formatDay(day, { weekday: "long", day: "numeric", month: "long" })}` : formatDay(day)}
-                {props.dayNumber !== null && props.dayNumber > 0 && <span className={styles.dayNo}>Day {props.dayNumber}</span>}
+                {isToday
+                  ? `Today, ${formatDay(day, { weekday: "long", day: "numeric", month: "long" })}`
+                  : formatDay(day)}
+                {props.dayNumber !== null && props.dayNumber > 0 && (
+                  <span className={styles.dayNo}>Day {props.dayNumber}</span>
+                )}
               </p>
               <h1 className={`display ${styles.headline}`}>{headline}</h1>
             </div>
             <nav className={styles.dayNav} aria-label="Change day">
-              <Link className={styles.dayBtn} href={`/today?d=${prevDay}`} aria-label="Previous day">
+              <Link
+                className={styles.dayBtn}
+                href={`/today?d=${prevDay}`}
+                aria-label="Previous day"
+              >
                 <IconChevron dir="left" />
               </Link>
               {!isToday && (
@@ -95,25 +212,74 @@ export function TodayBoard(props: {
                 </Link>
               )}
               {nextDay ? (
-                <Link className={styles.dayBtn} href={nextDay === today ? "/today" : `/today?d=${nextDay}`} aria-label="Next day">
+                <Link
+                  className={styles.dayBtn}
+                  href={nextDay === today ? "/today" : `/today?d=${nextDay}`}
+                  aria-label="Next day"
+                >
                   <IconChevron />
                 </Link>
               ) : (
-                <span className={styles.dayBtn} aria-hidden="true" data-disabled>
+                <span
+                  className={styles.dayBtn}
+                  aria-hidden="true"
+                  data-disabled
+                >
                   <IconChevron />
                 </span>
               )}
             </nav>
           </div>
-          <div className={styles.heroBottom}>
-            <div className={styles.score}>
-              <b className="figure">
-                {done}
-                <span>/{tracked.length}</span>
-              </b>
-              <span>{tracked.length ? `${Math.round(ratio * 100)}% of the day woven` : "Rest day"}</span>
+
+          {isToday && (nowBlock || nextBlock) && (
+            <div className={styles.nowCard}>
+              {nowBlock ? (
+                <>
+                  <div className={styles.nowText}>
+                    <small>Now, until {formatTime(nowBlock.endMin)}</small>
+                    <b>{nowBlock.title}</b>
+                    {nowBlock.detail && <span>{nowBlock.detail}</span>}
+                  </div>
+                  {nowBlock.tracked && (
+                    <button
+                      type="button"
+                      className={`tick ${styles.nowTick}`}
+                      aria-pressed={nowBlock.done}
+                      aria-label={`${nowBlock.title}: ${nowBlock.done ? "done" : "not done"}`}
+                      onClick={() => tick(nowBlock)}
+                    >
+                      <IconCheck />
+                    </button>
+                  )}
+                </>
+              ) : (
+                nextBlock && (
+                  <div className={styles.nowText}>
+                    <small>Next, at {formatTime(nextBlock.startMin)}</small>
+                    <b>{nextBlock.title}</b>
+                  </div>
+                )
+              )}
+              {nowBlock && nextBlock && (
+                <p className={styles.next}>
+                  Next: <b>{nextBlock.title}</b> at{" "}
+                  {formatTime(nextBlock.startMin)}
+                </p>
+              )}
             </div>
-            <ClothStrip items={tracked.map((b) => b.done)} label={`${done} of ${tracked.length} timetable blocks ticked`} />
+          )}
+
+          <div className={styles.heroBottom}>
+            <p className={styles.score}>
+              <b className="num">
+                {done} of {tracked.length}
+              </b>{" "}
+              {tracked.length ? "timetable blocks ticked" : "Rest day"}
+            </p>
+            <ClothStrip
+              items={tracked.map((b) => b.done)}
+              label={`${done} of ${tracked.length} timetable blocks ticked`}
+            />
           </div>
         </div>
       </section>
@@ -126,78 +292,45 @@ export function TodayBoard(props: {
 
       {props.top}
 
-      <div className={styles.sectionHead}>
-        <h2>Timetable</h2>
-        <Link href="/routine" className="btn btn-ghost btn-sm">
-          Edit
-        </Link>
-      </div>
-      <ol className={styles.list}>
-        {blocks.map((b) => {
-          const a = area(b.area);
-          const now = nowMin != null && nowMin >= b.startMin && nowMin < b.endMin;
-          const long = b.endMin - b.startMin >= 30;
-          return (
-            <li
-              key={b.id}
-              className={styles.row}
-              data-done={b.done || undefined}
-              data-rest={!b.tracked || undefined}
-              data-now={now || undefined}
-              style={{ "--c": a.color } as React.CSSProperties}
-            >
-              <div className={`${styles.time} num`}>
-                {formatTime(b.startMin)}
-                {long && <small>to {formatTime(b.endMin)}</small>}
-              </div>
-              <div className={styles.body}>
-                <div className={styles.title}>
-                  <span className={styles.dot} aria-hidden="true" />
-                  {b.title}
-                  {now && <span className={styles.now}>Now</span>}
-                </div>
-                {b.detail && <p className={styles.detail}>{b.detail}</p>}
-                {b.unit && b.tracked && (
-                  <Counter block={b} onChange={(value) => save(b, { id: b.id, done: value > 0, value: value > 0 ? value : null })} />
-                )}
-              </div>
-              {b.tracked ? (
-                <button
-                  type="button"
-                  className="tick"
-                  aria-pressed={b.done}
-                  aria-label={`${b.title}: ${b.done ? "done" : "not done"}`}
-                  onClick={() =>
-                    save(b, {
-                      id: b.id,
-                      done: !b.done,
-                      value: !b.done ? (b.value ?? (b.unit ? b.target : null)) : null,
-                    })
-                  }
-                >
-                  <IconCheck />
-                </button>
-              ) : (
-                <span className={styles.restTag}>{a.name}</span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {blocks.length === 0 && (
-        <div className={`card ${styles.empty}`}>
-          <p>No blocks run on this day.</p>
-          <Link className="btn" href="/routine">
-            Edit my timetable
-          </Link>
-        </div>
-      )}
-      {props.bottom}
+      <Tabs
+        label="Today"
+        initial={
+          isToday && nowMin != null && nowMin >= 21 * 60 && !props.journalDone
+            ? "journal"
+            : "timetable"
+        }
+        tabs={[
+          {
+            id: "timetable",
+            label: "Timetable",
+            count: `${done}/${tracked.length}`,
+            content: timetable,
+          },
+          {
+            id: "habits",
+            label: "Habits",
+            count: props.habitCount,
+            content: props.habits,
+          },
+          {
+            id: "journal",
+            label: "Journal",
+            count: props.journalDone ? "✓" : undefined,
+            content: props.journal,
+          },
+        ]}
+      />
     </>
   );
 }
 
-function Counter({ block, onChange }: { block: BoardBlock; onChange: (v: number) => void }) {
+function Counter({
+  block,
+  onChange,
+}: {
+  block: BoardBlock;
+  onChange: (v: number) => void;
+}) {
   const value = block.value ?? 0;
   const step = (block.target ?? 10) >= 20 ? 5 : 1;
   const [draft, setDraft] = useState<string | null>(null);
@@ -209,7 +342,13 @@ function Counter({ block, onChange }: { block: BoardBlock; onChange: (v: number)
   };
   return (
     <div className={styles.counter}>
-      <button type="button" className={styles.step} aria-label={`${step} ${block.unit} less`} onClick={() => onChange(Math.max(0, value - step))} disabled={value === 0}>
+      <button
+        type="button"
+        className={styles.step}
+        aria-label={`${step} ${block.unit} less`}
+        onClick={() => onChange(Math.max(0, value - step))}
+        disabled={value === 0}
+      >
         <IconMinus />
       </button>
       <input
@@ -220,9 +359,16 @@ function Counter({ block, onChange }: { block: BoardBlock; onChange: (v: number)
         value={draft ?? (value || "")}
         onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
         onBlur={commit}
-        onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
+        onKeyDown={(e) =>
+          e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()
+        }
       />
-      <button type="button" className={styles.step} aria-label={`${step} ${block.unit} more`} onClick={() => onChange(value + step)}>
+      <button
+        type="button"
+        className={styles.step}
+        aria-label={`${step} ${block.unit} more`}
+        onClick={() => onChange(value + step)}
+      >
         <IconPlus />
       </button>
       <span className={styles.unit}>

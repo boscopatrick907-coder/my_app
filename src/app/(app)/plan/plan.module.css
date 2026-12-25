@@ -130,3 +130,25 @@
 .opt { font-weight: 400; }
 .codePanel { border-top: 3px solid var(--accent); }
 .codePanel .code li { font-family: var(--font-display), sans-serif; font-stretch: 100%; font-weight: 600; }
+
+/* areas as a tappable list */
+.tabHint { margin: 6px 2px 0; color: var(--muted); font-size: 14px; }
+.areas { margin-top: 12px; gap: 10px; }
+@media (min-width: 760px) { .areas { grid-template-columns: minmax(0, 1fr); } }
+.area { padding: 0; display: block; }
+.areaSum {
+  list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;
+  padding: 14px 16px; min-height: 64px;
+}
+.areaSum::-webkit-details-marker { display: none; }
+.areaSum::after { content: ""; grid-row: 1 / span 2; grid-column: 2; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
+.areaBox[open] > .areaSum::after { transform: rotate(225deg); margin-top: 4px; }
+.areaName { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.areaName b { font-size: 17px; font-weight: 700; }
+.areaSum .level { font-size: 14px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.readyTag { font-size: 11px; font-weight: 700; color: #fff; background: var(--camwood); padding: 1px 8px; border-radius: 99px; }
+.areaBody { display: grid; gap: 12px; padding: 0 16px 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.areaBody .areaTop { align-items: flex-start; }
+.areaBody .identity { margin: 0; }
+.panel { margin-top: 10px; }
+.habits { margin-top: 10px !important; }

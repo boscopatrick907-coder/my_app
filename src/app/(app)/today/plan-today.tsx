@@ -13,19 +13,62 @@ type Journal = { wentWell: string; improve: string; topTask: string } | null;
 /* ---------- top of the day: yesterday's top task, Sunday review, the code ---------- */
 
 export function DayTop({
-  day,
   isToday,
   topTask,
   extraAction,
   reviewDue,
+}: {
+  isToday: boolean;
+  topTask: string | null;
+  extraAction: { area: string; action: string } | null;
+  reviewDue: boolean;
+}) {
+  if (!(reviewDue && isToday) && !topTask && !extraAction) return null;
+  return (
+    <div className={styles.top}>
+      {reviewDue && isToday && (
+        <Link href="/plan/review" className={styles.banner}>
+          <b>It&apos;s Sunday: time for your 15-minute review</b>
+          <span>
+            Score each area, give the lowest one an extra action, and plan the
+            week.
+          </span>
+        </Link>
+      )}
+      {(topTask || extraAction) && (
+        <div className={styles.priorities}>
+          {topTask && (
+            <div>
+              <small>
+                {isToday ? "Today's top task" : "Top task for this day"}
+              </small>
+              <b>{topTask}</b>
+            </div>
+          )}
+          {extraAction && (
+            <div>
+              <small>
+                Extra action this week ({lifeArea(extraAction.area).name})
+              </small>
+              <b>{extraAction.action}</b>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- my code: a short read each morning ---------- */
+
+function CodeCheck({
+  day,
+  isToday,
   code,
   codeHabit,
 }: {
   day: string;
   isToday: boolean;
-  topTask: string | null;
-  extraAction: { area: string; action: string } | null;
-  reviewDue: boolean;
   code: string[];
   codeHabit: HabitToday | null;
 }) {
@@ -39,56 +82,37 @@ export function DayTop({
       const res = await setHabitDone(codeHabit.id, day, true);
       if (!res.ok) setError(res.error);
     });
-
   return (
-    <div className={styles.top}>
-      {reviewDue && isToday && (
-        <Link href="/plan/review" className={styles.banner}>
-          <b>It&apos;s Sunday: time for your 15-minute review</b>
-          <span>Score each area, give the lowest one an extra action, and plan the week.</span>
-        </Link>
+    <details className={`card ${styles.code}`} data-read={read || undefined}>
+      <summary>
+        <span>Read my code</span>
+        <small>
+          {read
+            ? `Read ${isToday ? "today" : "this day"}`
+            : `${code.length} lines, 1 minute`}
+        </small>
+      </summary>
+      <ol>
+        {code.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ol>
+      {codeHabit && !read && (
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={markRead}
+        >
+          <IconCheck width={16} height={16} />
+          I&apos;ve read my code
+        </button>
       )}
-      {(topTask || extraAction) && (
-        <div className={styles.priorities}>
-          {topTask && (
-            <div>
-              <small>{isToday ? "Today's top task" : "Top task for this day"}</small>
-              <b>{topTask}</b>
-            </div>
-          )}
-          {extraAction && (
-            <div>
-              <small>Extra action this week ({lifeArea(extraAction.area).name})</small>
-              <b>{extraAction.action}</b>
-            </div>
-          )}
-        </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
       )}
-      {code.length > 0 && (
-        <details className={`card ${styles.code}`} open={!read}>
-          <summary>
-            <span>My code</span>
-            {read && <small>Read {isToday ? "today" : "this day"}</small>}
-          </summary>
-          <ol>
-            {code.map((line, i) => (
-              <li key={i}>{line}</li>
-            ))}
-          </ol>
-          {codeHabit && !read && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={markRead}>
-              <IconCheck width={16} height={16} />
-              I&apos;ve read my code
-            </button>
-          )}
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-        </details>
-      )}
-    </div>
+    </details>
   );
 }
 
@@ -96,10 +120,31 @@ export function DayTop({
 
 type Patch = { id: string; done: boolean };
 
-export function Minimums({ day, isToday, habits: initial, focus }: { day: string; isToday: boolean; habits: HabitToday[]; focus: string[] }) {
+export function Minimums({
+  day,
+  isToday,
+  habits: initial,
+  focus,
+  code,
+}: {
+  day: string;
+  isToday: boolean;
+  habits: HabitToday[];
+  focus: string[];
+  code: string[];
+}) {
   const [habits, patch] = useOptimistic(initial, (state, p: Patch) =>
     state.map((h) =>
-      h.id === p.id ? { ...h, done: p.done, weekCount: h.cadence === "week" ? h.weekCount + (p.done ? 1 : -1) : h.weekCount } : h,
+      h.id === p.id
+        ? {
+            ...h,
+            done: p.done,
+            weekCount:
+              h.cadence === "week"
+                ? h.weekCount + (p.done ? 1 : -1)
+                : h.weekCount,
+          }
+        : h,
     ),
   );
   const [, start] = useTransition();
@@ -117,10 +162,32 @@ export function Minimums({ day, isToday, habits: initial, focus }: { day: string
       if (!res.ok) setError(res.error);
     });
 
-  const daily = habits.filter((h) => h.cadence === "day" && h.auto !== "code");
+  const codeHabit = habits.find((h) => h.auto === "code") ?? null;
+  // Minimums tied to a timetable block tick themselves there, so they aren't listed twice.
+  const auto = habits.filter(
+    (h) => h.cadence === "day" && h.auto !== "code" && h.linked,
+  );
+  const daily = habits.filter(
+    (h) => h.cadence === "day" && h.auto !== "code" && !h.linked,
+  );
   const weekly = habits.filter((h) => h.cadence === "week");
-  const rank = (a: string) => (focus.includes(a) ? focus.indexOf(a) : 10 + ["body", "mind", "mission", "money", "emotions", "people", "spirit", "rest"].indexOf(a));
-  const areas = [...new Set(daily.map((h) => h.area))].sort((a, b) => rank(a) - rank(b));
+  const rank = (a: string) =>
+    focus.includes(a)
+      ? focus.indexOf(a)
+      : 10 +
+        [
+          "body",
+          "mind",
+          "mission",
+          "money",
+          "emotions",
+          "people",
+          "spirit",
+          "rest",
+        ].indexOf(a);
+  const ordered = [...daily].sort(
+    (a, b) => Number(a.done) - Number(b.done) || rank(a.area) - rank(b.area),
+  );
   const done = daily.filter((h) => h.done).length;
   const missedTwice = daily.filter((h) => !h.done && h.missed === 2).length;
 
@@ -132,12 +199,23 @@ export function Minimums({ day, isToday, habits: initial, focus }: { day: string
           {done} of {daily.length} done
         </span>
       </div>
+      {code.length > 0 && (
+        <CodeCheck
+          day={day}
+          isToday={isToday}
+          code={code}
+          codeHabit={codeHabit}
+        />
+      )}
       <p className={styles.rule}>
         Small enough to do on a bad day. Never miss twice.
         {missedTwice > 0 && (
           <b className={styles.warnText}>
             {" "}
-            {missedTwice === 1 ? "One minimum has" : `${missedTwice} minimums have`} been missed twice in a row.
+            {missedTwice === 1
+              ? "One minimum has"
+              : `${missedTwice} minimums have`}{" "}
+            been missed twice in a row.
           </b>
         )}
       </p>
@@ -146,52 +224,63 @@ export function Minimums({ day, isToday, habits: initial, focus }: { day: string
           {error}
         </p>
       )}
-      <div className={styles.areas}>
-        {areas.map((a) => {
-          const list = daily.filter((h) => h.area === a);
-          return (
-            <div key={a} className={styles.area} data-focus={focus.includes(a) || undefined}>
-              <h3>
-                {lifeArea(a).name}
-                {focus.includes(a) && <span className={styles.focusTag}>Focus</span>}
-              </h3>
-              <ul>
-                {list.map((h) => (
-                  <HabitRow key={h.id} h={h} onToggle={() => toggle(h)} isToday={isToday}>
-                    {h.auto === "expense" && !h.done && (
-                      <span className={styles.inlineActions}>
-                        <Link href="/money" className={styles.miniLink}>
-                          Log an expense
-                        </Link>
-                        <button type="button" className={styles.miniLink} onClick={noSpend}>
-                          I spent nothing
-                        </button>
-                      </span>
-                    )}
-                    {h.auto === "journal" && !h.done && (
-                      <a href="#journal" className={styles.miniLink}>
-                        Write it below
-                      </a>
-                    )}
-                  </HabitRow>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </div>
+      <ul className={styles.flat}>
+        {ordered.map((h) => (
+          <HabitRow
+            key={h.id}
+            h={h}
+            areaName={lifeArea(h.area).name}
+            focus={focus.includes(h.area)}
+            onToggle={() => toggle(h)}
+            isToday={isToday}
+          >
+            {h.auto === "expense" && !h.done && (
+              <span className={styles.inlineActions}>
+                <Link href="/money" className={styles.miniLink}>
+                  Log an expense
+                </Link>
+                <button
+                  type="button"
+                  className={styles.miniLink}
+                  onClick={noSpend}
+                >
+                  I spent nothing
+                </button>
+              </span>
+            )}
+            {h.auto === "journal" && !h.done && (
+              <a href="#journal" className={styles.miniLink}>
+                Open the journal
+              </a>
+            )}
+          </HabitRow>
+        ))}
+      </ul>
+
+      {auto.length > 0 && (
+        <p className={styles.autoNote}>
+          <IconLink width={14} height={14} />
+          {auto.length} more tick themselves when you tick{" "}
+          {auto.length === 1 ? "its block" : "their blocks"} in the timetable:{" "}
+          {auto.map((h) => h.linked).join(", ")}.
+        </p>
+      )}
 
       {weekly.length > 0 && (
-        <>
-          <div className={styles.head}>
-            <h2>This week</h2>
+        <details className={styles.weekBox}>
+          <summary>
+            <span>This week&apos;s habits</span>
             <span className="num">
-              {weekly.filter((h) => h.weekCount >= h.target).length} of {weekly.length} reached
+              {weekly.filter((h) => h.weekCount >= h.target).length} of{" "}
+              {weekly.length} reached
             </span>
-          </div>
+          </summary>
           <ul className={styles.weekly}>
             {weekly.map((h) => (
-              <li key={h.id} data-reached={h.weekCount >= h.target || undefined}>
+              <li
+                key={h.id}
+                data-reached={h.weekCount >= h.target || undefined}
+              >
                 <div className={styles.hText}>
                   <span className={styles.hTitle}>{h.title}</span>
                   <small>
@@ -219,21 +308,49 @@ export function Minimums({ day, isToday, habits: initial, focus }: { day: string
               </li>
             ))}
           </ul>
-        </>
+        </details>
       )}
     </section>
   );
 }
 
-function HabitRow({ h, onToggle, isToday, children }: { h: HabitToday; onToggle: () => void; isToday: boolean; children?: React.ReactNode }) {
+function HabitRow({
+  h,
+  onToggle,
+  isToday,
+  areaName,
+  focus,
+  children,
+}: {
+  h: HabitToday;
+  onToggle: () => void;
+  isToday: boolean;
+  areaName?: string;
+  focus?: boolean;
+  children?: React.ReactNode;
+}) {
   return (
     <li className={styles.habit} data-done={h.done || undefined}>
       <div className={styles.hText}>
         <span className={styles.hTitle}>{h.title}</span>
+        {areaName && (
+          <small className={styles.areaName}>
+            {areaName}
+            {focus && <span className={styles.focusTag}>Focus</span>}
+          </small>
+        )}
         {(h.linked || (!h.done && h.missed > 0) || children) && (
           <span className={styles.meta}>
-            {!h.done && h.missed === 2 && <span className={styles.missed2}>Missed twice: get back on it</span>}
-            {!h.done && h.missed === 1 && <span className={styles.missed1}>Missed last time: don&apos;t miss twice</span>}
+            {!h.done && h.missed === 2 && (
+              <span className={styles.missed2}>
+                Missed twice: get back on it
+              </span>
+            )}
+            {!h.done && h.missed === 1 && (
+              <span className={styles.missed1}>
+                Missed last time: don&apos;t miss twice
+              </span>
+            )}
             {h.linked && (
               <span className={styles.linked}>
                 <IconLink width={13} height={13} />
@@ -259,16 +376,32 @@ function HabitRow({ h, onToggle, isToday, children }: { h: HabitToday; onToggle:
 
 /* ---------- the evening journal ---------- */
 
-export function JournalCard({ day, isToday, journal }: { day: string; isToday: boolean; journal: Journal }) {
+export function JournalCard({
+  day,
+  isToday,
+  journal,
+}: {
+  day: string;
+  isToday: boolean;
+  journal: Journal;
+}) {
   const [editing, setEditing] = useState(!journal);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
-    <section id="journal" className={`card ${styles.journal}`} aria-labelledby="journal-title">
+    <section
+      id="journal"
+      className={`card ${styles.journal}`}
+      aria-labelledby="journal-title"
+    >
       <div className={styles.head}>
         <h2 id="journal-title">{isToday ? "Tonight's journal" : "Journal"}</h2>
         {journal && !editing && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setEditing(true)}
+          >
             Edit
           </button>
         )}
@@ -279,7 +412,11 @@ export function JournalCard({ day, isToday, journal }: { day: string; isToday: b
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
-            const input = { wentWell: String(f.get("wentWell")), improve: String(f.get("improve")), topTask: String(f.get("topTask")) };
+            const input = {
+              wentWell: String(f.get("wentWell")),
+              improve: String(f.get("improve")),
+              topTask: String(f.get("topTask")),
+            };
             start(async () => {
               setError(null);
               const res = await saveJournal(day, input);
@@ -290,15 +427,32 @@ export function JournalCard({ day, isToday, journal }: { day: string; isToday: b
         >
           <label className="field">
             What went well
-            <textarea className="input" name="wentWell" rows={2} maxLength={500} defaultValue={journal?.wentWell} />
+            <textarea
+              className="input"
+              name="wentWell"
+              rows={2}
+              maxLength={500}
+              defaultValue={journal?.wentWell}
+            />
           </label>
           <label className="field">
             What to improve
-            <textarea className="input" name="improve" rows={2} maxLength={500} defaultValue={journal?.improve} />
+            <textarea
+              className="input"
+              name="improve"
+              rows={2}
+              maxLength={500}
+              defaultValue={journal?.improve}
+            />
           </label>
           <label className="field">
             {isToday ? "Tomorrow's top task" : "Next day's top task"}
-            <input className="input" name="topTask" maxLength={200} defaultValue={journal?.topTask} />
+            <input
+              className="input"
+              name="topTask"
+              maxLength={200}
+              defaultValue={journal?.topTask}
+            />
           </label>
           {error && (
             <p className="error" role="alert">
@@ -307,11 +461,19 @@ export function JournalCard({ day, isToday, journal }: { day: string; isToday: b
           )}
           <div className={styles.jActions}>
             {journal && (
-              <button type="button" className="btn" onClick={() => setEditing(false)}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setEditing(false)}
+              >
                 Cancel
               </button>
             )}
-            <button type="submit" className="btn btn-primary" disabled={pending}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={pending}
+            >
               {pending ? "Saving…" : "Save journal"}
             </button>
           </div>

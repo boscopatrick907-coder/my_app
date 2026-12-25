@@ -82,3 +82,25 @@
   .jView { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .jView dd { margin-bottom: 8px; }
 }
+
+/* inside the Today tabs */
+.section { margin-top: 10px; }
+.section > .code { margin: 0 0 18px; }
+.code summary small { color: var(--muted); }
+.code[data-read] summary small { color: var(--good); }
+.autoNote { display: flex; gap: 8px; align-items: flex-start; margin: 14px 2px 0; font-size: 14px; color: var(--muted); }
+.autoNote svg { flex: none; margin-top: 3px; }
+.weekBox { margin-top: 22px; }
+.weekBox > summary {
+  list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); font-weight: 700; font-size: 17px;
+}
+.weekBox > summary::-webkit-details-marker { display: none; }
+.weekBox > summary .num { color: var(--muted); font-size: 14px; font-weight: 500; }
+.weekBox[open] > summary { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom-color: transparent; }
+.weekBox[open] .weekly { margin-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); border-top: 0; }
+.journal { margin-top: 10px; }
+.flat { list-style: none; margin: 0; padding: 4px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.flat > li:first-child { border-top: 0; }
+.areaName { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-top: 1px; }
+.flat .focusTag { font-size: 11px; }

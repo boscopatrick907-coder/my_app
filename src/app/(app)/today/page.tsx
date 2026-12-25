@@ -35,6 +35,7 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
   const first = user.name.split(" ")[0];
   const isToday = requested === now.day;
   const code = basics.code.split("\n").filter(Boolean);
+  const daily = habits.filter((h) => h.cadence === "day" && h.auto !== "code" && !h.linked);
   return (
     <TodayBoard
       key={requested}
@@ -60,21 +61,16 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
       }))}
       top={
         <DayTop
-          day={requested}
           isToday={isToday}
           topTask={yesterday?.topTask || null}
           extraAction={lastWeek?.extraArea && lastWeek.extraAction ? { area: lastWeek.extraArea, action: lastWeek.extraAction } : null}
           reviewDue={!!thisWeek && !thisWeek.done}
-          code={code}
-          codeHabit={habits.find((h) => h.auto === "code") ?? null}
         />
       }
-      bottom={
-        <>
-          <Minimums day={requested} isToday={isToday} habits={habits} focus={basics.focus} />
-          <JournalCard key={requested} day={requested} isToday={isToday} journal={journal} />
-        </>
-      }
+      habits={<Minimums day={requested} isToday={isToday} habits={habits} focus={basics.focus} code={code} />}
+      habitCount={`${daily.filter((h) => h.done).length}/${daily.length}`}
+      journal={<JournalCard key={requested} day={requested} isToday={isToday} journal={journal} />}
+      journalDone={!!journal}
     />
   );
 }
