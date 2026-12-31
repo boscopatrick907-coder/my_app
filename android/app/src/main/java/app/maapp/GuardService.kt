@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 
 /**
  * The focus guard. Runs with a notification while the blocker is set up. During focus time it
@@ -24,16 +25,22 @@ class GuardService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var foreground: String? = null
+    private var foregroundClass: String? = null
     private var lastQuery = 0L
+    private var lastTick = 0L
     private var lastShown = ""
 
     private val tick = object : Runnable {
         override fun run() {
-            val active = Focus.active(this@GuardService)
-            if (active != null) check(active)
+            val c = this@GuardService
+            val active = Focus.active(c)
+            val rules = Focus.rules(c)
+            val screenOn = getSystemService(PowerManager::class.java).isInteractive
+            if (screenOn && (active != null || rules.isNotEmpty())) check(active, rules)
+            lastTick = System.currentTimeMillis()
             notifyState(active)
-            Focus.syncIfStale(this@GuardService)
-            handler.postDelayed(this, if (active != null) 1_000 else 20_000)
+            Focus.syncIfStale(c)
+            handler.postDelayed(this, if (screenOn && (active != null || rules.isNotEmpty())) 1_000 else 20_000)
         }
     }
 
@@ -41,6 +48,7 @@ class GuardService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Focus.ensureDefaults(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW))
         val n = notification("Focus guard is on", "Waiting for your next focus block.")
@@ -63,17 +71,44 @@ class GuardService : Service() {
         super.onDestroy()
     }
 
-    private fun check(active: Active) {
+    private fun check(active: Active?, rules: Map<String, AppRule>) {
+        val now = System.currentTimeMillis()
         val pkg = frontApp() ?: return
-        if (pkg == packageName || pkg !in Focus.blocked(this) || Focus.hasPass(this, pkg)) return
-        startActivity(
-            Intent(this, BlockActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra(BlockActivity.EXTRA_PKG, pkg)
-                .putExtra(BlockActivity.EXTRA_TITLE, active.title)
-                .putExtra(BlockActivity.EXTRA_UNTIL, active.untilMillis),
+        if (pkg == packageName) return
+        val rule = rules[pkg]
+        if (rule?.messaging == true) foregroundClass?.let { Focus.noteScreen(this, it) }
+        val open = rule?.messaging == true && Rules.inAny(Focus.openBlocks(this), now)
+        val verdict = Rules.decide(
+            className = foregroundClass,
+            hasPass = Focus.hasPass(this, pkg),
+            focus = active,
+            blockedInFocus = pkg in Focus.blocked(this),
+            rule = rule,
+            usedMs = Focus.usedMs(this, pkg, now),
+            openNow = open,
+            nextOpen = if (rule?.messaging == true) Rules.nextStartToday(Focus.openBlocks(this), now) else null,
+            now = now,
         )
-        foreground = packageName
+        when (verdict) {
+            is Verdict.Allow -> {
+                // A call: WhatsApp stays open for 5 minutes after it, so you can reply.
+                if (verdict.call) Focus.grantPass(this, pkg)
+                if (verdict.counts && lastTick > 0) Focus.addUsed(this, pkg, (now - lastTick).coerceIn(0, 5_000), now)
+            }
+            is Verdict.Block -> {
+                startActivity(
+                    Intent(this, BlockActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .putExtra(BlockActivity.EXTRA_PKG, pkg)
+                        .putExtra(BlockActivity.EXTRA_TITLE, verdict.title)
+                        .putExtra(BlockActivity.EXTRA_UNTIL, verdict.untilMillis)
+                        .putExtra(BlockActivity.EXTRA_REASON, verdict.reason.name)
+                        .putExtra(BlockActivity.EXTRA_LIMIT, rule?.limitMin ?: 0),
+                )
+                foreground = packageName
+                foregroundClass = null
+            }
+        }
     }
 
     /** The app most recently brought to the front, from the usage events since the last check. */
@@ -86,7 +121,10 @@ class GuardService : Service() {
         val e = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
-            if (e.eventType == UsageEvents.Event.ACTIVITY_RESUMED) foreground = e.packageName
+            if (e.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
+                foreground = e.packageName
+                foregroundClass = e.className
+            }
         }
         return foreground
     }
@@ -97,7 +135,8 @@ class GuardService : Service() {
             "${active.title} until ${Focus.clock(active.untilMillis)}" to
                 if (count == 0) "No apps chosen to block yet." else "$count ${if (count == 1) "app" else "apps"} blocked."
         } else {
-            "Focus guard is on" to "Waiting for your next focus block."
+            val limits = Focus.rules(this).size
+            "Focus guard is on" to if (limits == 0) "Waiting for your next focus block." else "Daily limits on for $limits ${if (limits == 1) "app" else "apps"}."
         }
         val key = "$title|$text"
         if (key == lastShown) return

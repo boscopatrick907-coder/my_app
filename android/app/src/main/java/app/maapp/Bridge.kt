@@ -49,6 +49,45 @@ class Bridge(private val activity: MainActivity) {
             .toString()
     }
 
+    /** Daily limits and messaging rules, with today's use, for the Focus page. */
+    @JavascriptInterface
+    fun rules(): String {
+        if (!trusted()) return "{}"
+        Focus.ensureDefaults(ctx)
+        val apps = JSONObject()
+        for ((pkg, r) in Focus.rules(ctx)) {
+            apps.put(
+                pkg,
+                JSONObject().put("limitMin", r.limitMin).put("messaging", r.messaging)
+                    .put("label", BlockActivity.labelOf(ctx, pkg))
+                    .put("usedMin", Focus.usedMs(ctx, pkg) / 60_000)
+                    .put("quickLeft", Focus.quickLeft(ctx, pkg)),
+            )
+        }
+        val titles = JSONArray()
+        Focus.routine(ctx).map { it.title }.distinct().forEach { titles.put(it) }
+        return JSONObject()
+            .put("apps", apps)
+            .put("openTitles", JSONArray(Focus.openTitles(ctx).toList()))
+            .put("routineTitles", titles)
+            .put("screens", JSONArray(Focus.screens(ctx)))
+            .toString()
+    }
+
+    @JavascriptInterface
+    fun setRule(pkg: String, limitMin: Int, messaging: Boolean) {
+        if (!trusted() || pkg.isBlank()) return
+        Focus.setRule(ctx, pkg, AppRule(limitMin.coerceIn(0, 24 * 60), messaging))
+        GuardService.ensure(ctx)
+    }
+
+    @JavascriptInterface
+    fun setOpenTitles(json: String) {
+        if (!trusted()) return
+        val a = JSONArray(json)
+        Focus.setOpenTitles(ctx, List(a.length()) { a.getString(it) }.toSet())
+    }
+
     /** Launchable apps with a small icon, sorted by name. */
     @JavascriptInterface
     fun apps(): String {

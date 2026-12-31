@@ -36,6 +36,13 @@ service (`GuardService`) checks the app in front once a second with Usage access
 apps you chose with a block screen ("Display over other apps"). A 30-second wait gives a 5-minute
 pass. It does not use Accessibility: Play Protect blocks downloaded apps that ask for it.
 
+Apps can also get a **daily limit** (Chrome 1 hour and WhatsApp 30 minutes by default, set on
+the phone in `Focus.ensureDefaults`). After the limit, an app stays closed until midnight. A
+messaging app (WhatsApp) instead lets calls through (recognised by the call screen's class name),
+opens by itself during chosen timetable blocks (Replies, Business), and allows three quick
+5-minute opens a day. The rules live in `Rules.kt` and are unit-tested in `RulesTest.kt`.
+`/api/focus` returns the whole timetable as `routine` for the open blocks.
+
 - `GET /api/focus` gives the signed-in user's focus blocks; the app copies them on open and every 3 hours.
 - The Focus page (`/focus`) talks to the phone through `window.MaAndroid` (see `Bridge.kt`), and offers
   the APK download in a browser.

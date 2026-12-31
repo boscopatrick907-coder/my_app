@@ -29,8 +29,12 @@ object Focus {
     fun setBlocked(c: Context, pkgs: Set<String>) = prefs(c).edit().putStringSet("blocked", HashSet(pkgs)).apply()
 
     // ---- the focus blocks, copied from the timetable ----
-    fun blocks(c: Context): List<Block> {
-        val raw = prefs(c).getString("blocks", "[]") ?: "[]"
+    fun blocks(c: Context): List<Block> = parseBlocks(prefs(c).getString("blocks", "[]") ?: "[]")
+
+    /** The whole timetable, for the blocks where a messaging app opens by itself. */
+    fun routine(c: Context): List<Block> = parseBlocks(prefs(c).getString("routine", "[]") ?: "[]")
+
+    private fun parseBlocks(raw: String): List<Block> {
         return try {
             val a = JSONArray(raw)
             List(a.length()) { i ->
@@ -58,8 +62,14 @@ object Focus {
                 if (cookie != null) conn.setRequestProperty("Cookie", cookie)
                 if (conn.responseCode == 200) {
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    val blocks = JSONObject(body).getJSONArray("blocks")
-                    prefs(app).edit().putString("blocks", blocks.toString()).putLong("lastSync", System.currentTimeMillis()).apply()
+                    val json = JSONObject(body)
+                    val blocks = json.getJSONArray("blocks")
+                    val routine = json.optJSONArray("routine") ?: JSONArray()
+                    prefs(app).edit()
+                        .putString("blocks", blocks.toString())
+                        .putString("routine", routine.toString())
+                        .putLong("lastSync", System.currentTimeMillis())
+                        .apply()
                     ok = true
                 }
                 conn.disconnect()
@@ -85,6 +95,91 @@ object Focus {
     fun grantPass(c: Context, pkg: String) =
         prefs(c).edit().putLong("pass:$pkg", System.currentTimeMillis() + PASS_MS).apply()
     fun hasPass(c: Context, pkg: String): Boolean = prefs(c).getLong("pass:$pkg", 0) > System.currentTimeMillis()
+
+    // ---- per-app rules: daily minutes, messaging apps ----
+    private val DEFAULTS = mapOf(
+        "com.android.chrome" to AppRule(limitMin = 60),
+        "com.whatsapp" to AppRule(limitMin = 30, messaging = true),
+        "com.whatsapp.w4b" to AppRule(limitMin = 30, messaging = true),
+    )
+
+    /** Set once, on the first run of a version with rules: Chrome 1 hour, WhatsApp 30 minutes. */
+    fun ensureDefaults(c: Context) {
+        val p = prefs(c)
+        if (p.contains("rules")) return
+        val pm = c.packageManager
+        val installed = DEFAULTS.filterKeys { pm.getLaunchIntentForPackage(it) != null }
+        p.edit()
+            .putString("rules", rulesToJson(installed).toString())
+            .putStringSet("openTitles", setOf("Replies", "Business"))
+            .apply()
+    }
+
+    fun rules(c: Context): Map<String, AppRule> = try {
+        val o = JSONObject(prefs(c).getString("rules", "{}") ?: "{}")
+        o.keys().asSequence().associateWith { k ->
+            val r = o.getJSONObject(k)
+            AppRule(r.optInt("limitMin", 0), r.optBoolean("messaging", false))
+        }
+    } catch (e: Exception) {
+        emptyMap()
+    }
+
+    fun setRule(c: Context, pkg: String, rule: AppRule?) {
+        val all = rules(c).toMutableMap()
+        if (rule == null || (rule.limitMin <= 0 && !rule.messaging)) all.remove(pkg) else all[pkg] = rule
+        prefs(c).edit().putString("rules", rulesToJson(all).toString()).apply()
+    }
+
+    private fun rulesToJson(m: Map<String, AppRule>) = JSONObject().apply {
+        for ((k, r) in m) put(k, JSONObject().put("limitMin", r.limitMin).put("messaging", r.messaging))
+    }
+
+    /** Titles of the timetable blocks during which messaging apps open by themselves. */
+    fun openTitles(c: Context): Set<String> = prefs(c).getStringSet("openTitles", emptySet()) ?: emptySet()
+    fun setOpenTitles(c: Context, titles: Set<String>) = prefs(c).edit().putStringSet("openTitles", HashSet(titles)).apply()
+    fun openBlocks(c: Context): List<Block> {
+        val titles = openTitles(c)
+        return routine(c).filter { it.title in titles }
+    }
+
+    // ---- minutes used today, per app ----
+    fun usedMs(c: Context, pkg: String, now: Long = System.currentTimeMillis()): Long =
+        prefs(c).getLong("used:${Rules.dayKey(now)}:$pkg", 0)
+
+    fun addUsed(c: Context, pkg: String, ms: Long, now: Long = System.currentTimeMillis()) {
+        val key = "used:${Rules.dayKey(now)}:$pkg"
+        val p = prefs(c)
+        val e = p.edit().putLong(key, p.getLong(key, 0) + ms)
+        // Forget earlier days.
+        for (k in p.all.keys) if (k.startsWith("used:") && !k.startsWith("used:${Rules.dayKey(now)}:")) e.remove(k)
+        e.apply()
+    }
+
+    // ---- quick 5-minute opens for messaging apps ----
+    fun quickLeft(c: Context, pkg: String, now: Long = System.currentTimeMillis()): Int =
+        Rules.QUICK_OPENS - prefs(c).getInt("quick:${Rules.dayKey(now)}:$pkg", 0)
+
+    fun useQuick(c: Context, pkg: String, now: Long = System.currentTimeMillis()): Boolean {
+        if (quickLeft(c, pkg, now) <= 0) return false
+        val key = "quick:${Rules.dayKey(now)}:$pkg"
+        val p = prefs(c)
+        val e = p.edit().putInt(key, p.getInt(key, 0) + 1)
+        for (k in p.all.keys) if (k.startsWith("quick:") && !k.startsWith("quick:${Rules.dayKey(now)}:")) e.remove(k)
+        e.apply()
+        grantPass(c, pkg)
+        return true
+    }
+
+    // ---- screens seen in messaging apps, to check that calls are recognised ----
+    fun noteScreen(c: Context, cls: String) {
+        val p = prefs(c)
+        val list = (p.getString("screens", "") ?: "").split("\n").filter { it.isNotBlank() }.toMutableList()
+        list.remove(cls)
+        list.add(0, cls)
+        p.edit().putString("screens", list.take(12).joinToString("\n")).apply()
+    }
+    fun screens(c: Context): List<String> = (prefs(c).getString("screens", "") ?: "").split("\n").filter { it.isNotBlank() }
 
     /** The focus in force right now, or null. */
     fun active(c: Context, now: Long = System.currentTimeMillis()): Active? = activeAt(blocks(c), manualUntil(c), now)

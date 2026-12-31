@@ -49,3 +49,27 @@
 .grey { width: 100%; border-top: 1px solid var(--line); padding-top: 4px; }
 .grey summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .grey p { margin: 4px 0 12px; color: var(--muted); }
+
+.tabBody { display: grid; gap: 16px; }
+.limitList { list-style: none; margin: 0; padding: 0; }
+.limitList > li { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+.limitTop { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.limitTop img, .noIcon { border-radius: 9px; width: 36px; height: 36px; background: var(--surface-2); }
+.limitName { display: grid; min-width: 0; }
+.limitName b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.limitName small { color: var(--muted); font-size: 13.5px; }
+.limitSelect { width: auto; min-height: 44px; padding-right: 28px; }
+.bar { display: block; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--indigo); border-radius: 99px; }
+.bar i[data-over] { background: var(--camwood); }
+.msgToggle { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; }
+.msgToggle input { margin-top: 3px; width: 20px; height: 20px; }
+.msgToggle span { display: grid; gap: 2px; }
+.msgToggle b { font-size: 15px; }
+.msgToggle small { color: var(--muted); font-size: 13.5px; }
+.addRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.titleList { list-style: none; margin: 0; padding: 0; }
+.titleList li + li { border-top: 1px solid var(--line); }
+.titleList label { display: flex; justify-content: space-between; align-items: center; min-height: 52px; cursor: pointer; font-weight: 500; }
+.titleList input { width: 20px; height: 20px; }
+.screens { margin: 0 0 8px; padding-left: 1.2em; font-size: 13px; color: var(--muted); word-break: break-all; }

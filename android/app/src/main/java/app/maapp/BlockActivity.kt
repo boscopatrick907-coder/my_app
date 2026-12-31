@@ -65,19 +65,41 @@ class BlockActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(28), dp(48), dp(28), dp(40))
         }
-        column.addView(text("Focus time", 15f, alpha = 0.75f))
-        column.addView(text(if (until > 0) "$title until ${Focus.clock(until)}" else title, 34f, bold = true).apply {
-            setPadding(0, dp(6), 0, 0)
-        })
-        column.addView(text("$appName is blocked until then. Your future self is counting on this block.", 17f, alpha = 0.85f).apply {
-            setPadding(0, dp(16), 0, dp(36))
-        })
+        val reason = runCatching { Reason.valueOf(i.getStringExtra(EXTRA_REASON) ?: "FOCUS") }.getOrDefault(Reason.FOCUS)
+        val limit = Rules.minutesLabel(i.getIntExtra(EXTRA_LIMIT, 0))
+        val (label, heading, body) = when (reason) {
+            Reason.FOCUS -> Triple(
+                "Focus time",
+                if (until > 0) "$title until ${Focus.clock(until)}" else title,
+                "$appName is blocked until then. Your future self is counting on this block.",
+            )
+            Reason.LIMIT -> Triple(
+                "Daily limit",
+                title,
+                "You've used your $limit of $appName today. It opens again tomorrow.",
+            )
+            Reason.MESSAGING -> Triple(
+                appName,
+                title,
+                "You've used your $limit of $appName today. Calls still come through, and you can reply from the notification.",
+            )
+        }
+        column.addView(text(label, 15f, alpha = 0.75f))
+        column.addView(text(heading, 34f, bold = true).apply { setPadding(0, dp(6), 0, 0) })
+        column.addView(text(body, 17f, alpha = 0.85f).apply { setPadding(0, dp(16), 0, dp(36)) })
 
         column.addView(button("Back to ma_app", filled = true) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
         })
-        openAnyway = button("Open $appName anyway", filled = false) { startWait() }
+        openAnyway = if (reason == Reason.MESSAGING) {
+            val left = Focus.quickLeft(this, pkg)
+            button(if (left > 0) "Open for 5 minutes ($left left today)" else "No quick opens left today", filled = false) {
+                if (Focus.useQuick(this, pkg)) openApp()
+            }.apply { isEnabled = left > 0; alpha = if (left > 0) 1f else 0.55f }
+        } else {
+            button("Open $appName anyway", filled = false) { startWait() }
+        }
         column.addView(openAnyway, LinearLayout.LayoutParams(MATCH_PARENT, dp(54)).apply { topMargin = dp(12) })
 
         val root = FrameLayout(this)
@@ -98,11 +120,15 @@ class BlockActivity : Activity() {
                 openAnyway.text = "Open $appName for 5 minutes"
                 openAnyway.setOnClickListener {
                     Focus.grantPass(this@BlockActivity, pkg)
-                    packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    finish()
+                    openApp()
                 }
             }
         }.start()
+    }
+
+    private fun openApp() {
+        packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        finish()
     }
 
     private fun goHome() {
@@ -171,6 +197,9 @@ class BlockActivity : Activity() {
         const val EXTRA_PKG = "pkg"
         const val EXTRA_TITLE = "title"
         const val EXTRA_UNTIL = "until"
+        const val EXTRA_REASON = "reason"
+        const val EXTRA_LIMIT = "limit"
+
         val INDIGO = Color.rgb(0x1B, 0x24, 0x70)
 
         @Suppress("DEPRECATION")
