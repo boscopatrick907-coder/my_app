@@ -48,15 +48,15 @@ export const LIFE_AREAS = [
   },
   {
     id: "mind",
-    name: "Mind and studies",
+    name: "Mind and emotions",
     identity:
-      "I learn deeply, think clearly, and turn what I read into how I live.",
-    why: "Strong grades open the scholarship doors; books on people, money and business make you someone others follow.",
+      "I learn deeply, stay calm, keep my word to myself and act despite fear.",
+    why: "Strong grades open the scholarship doors; books on people, money and business make you someone others follow; confidence comes from promises kept to yourself.",
     levels: [
-      "2 focused study blocks a day; I read every night, even 5 pages",
-      "I test myself instead of rereading; a book finished every 2 weeks, with notes",
-      "Top 10 in my class; 12 books by June, each with one thing I now do differently",
-      "Scholarship-level grades; 24 books a year; I can explain what I read to anyone",
+      "2 focused study blocks a day; I read every night, even 5 pages; journal every night; I wait 10 minutes before reacting",
+      "I test myself instead of rereading; a book every 2 weeks, with notes; a month without emotional texts or sulking",
+      "Top 10 in my class; 12 books by June, each with one thing I now do differently; calm in conflict, I say what I think with respect",
+      "Scholarship-level grades; 24 books a year; steady under pressure, friends come to me for advice",
     ],
   },
   {
@@ -81,18 +81,6 @@ export const LIFE_AREAS = [
       "3 clients; a fixed package and a monthly plan; 10% saved; the startup's industry chosen",
       "6 clients, 3 paying monthly; 20 problem interviews; a startup pilot used by 1 business",
       "Monthly income covers my expenses; a paying startup customer; a funding application sent",
-    ],
-  },
-  {
-    id: "emotions",
-    name: "Emotions and confidence",
-    identity: "I stay calm, keep my word to myself and act despite fear.",
-    why: "Confidence comes from promises kept to yourself; calm comes from not reacting.",
-    levels: [
-      "Journal every night; I wait 10 minutes before reacting",
-      "A full month without emotional texts or sulking",
-      "Calm in conflict; I say what I think, with respect",
-      "Steady under pressure; friends come to me for advice",
     ],
   },
   {
@@ -295,9 +283,9 @@ export const SEED_HABITS: SeedHabit[] = [
     cadence: "week",
   },
 
-  { area: "emotions", title: "Journal 3 lines tonight", auto: "journal" },
+  { area: "mind", title: "Journal 3 lines tonight", auto: "journal" },
   {
-    area: "emotions",
+    area: "mind",
     title: "Brave actions: speak up, start a conversation, say no",
     cadence: "week",
     target: 3,
@@ -347,7 +335,7 @@ export const SEED_BOOKS: SeedReading[] = [
   {
     title: "The Way of the Superior Man",
     author: "David Deida",
-    area: "emotions",
+    area: "mind",
     note: "You own it",
   },
   { title: "Atomic Habits", author: "James Clear", area: "rest", note: "" },
@@ -367,7 +355,7 @@ export const SEED_BOOKS: SeedReading[] = [
   {
     title: "No More Mr. Nice Guy",
     author: "Robert Glover",
-    area: "emotions",
+    area: "mind",
     note: "",
   },
   { title: "Deep Work", author: "Cal Newport", area: "mind", note: "" },

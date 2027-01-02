@@ -102,7 +102,7 @@ export function PlanBoard(props: {
           <h2 id="focus-title">Focus for {props.monthLabel}</h2>
           <p className={styles.focusNames}>
             {props.focus.length
-              ? props.focus.map((f) => lifeArea(f).name).join(" and ")
+              ? props.focus.map((f) => lifeArea(f).name).join(" + ")
               : "No focus areas yet"}
           </p>
           <p className={styles.focusNote}>

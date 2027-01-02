@@ -213,7 +213,6 @@ export function Minimums({
           "mind",
           "mission",
           "money",
-          "emotions",
           "people",
           "spirit",
           "rest",

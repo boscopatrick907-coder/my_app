@@ -57,6 +57,13 @@
       "when": 1798870432013,
       "tag": "0007_body",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798872570540,
+      "tag": "0008_merge_emotions",
+      "breakpoints": true
     }
   ]
 }
