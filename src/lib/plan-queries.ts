@@ -8,8 +8,11 @@ import {
   checkin,
   expense,
   habit,
+  bookNote,
   habitCheck,
   interview,
+  practiceCheck,
+  readingLog,
   journal,
   learnLog,
   monthPlan,
@@ -23,6 +26,7 @@ import {
 import { addDays, dayIn, monthOf, runsOn, weekStart } from "./dates";
 import { githubPushTimes } from "./github";
 import { seedBusiness } from "./business-seed";
+import { seedMind } from "./mind-seed";
 import { seedMission } from "./mission-seed";
 import { getTz } from "./session";
 import {
@@ -69,16 +73,14 @@ export const ensurePlan = cache(async (userId: string, today: string) => {
         createdAt: new Date(t0 + i),
       })),
     );
-    await tx
-      .insert(areaLevel)
-      .values(
-        LIFE_AREA_IDS.map((area) => ({
-          userId,
-          area,
-          level: 1,
-          sinceWeek: weekStart(today),
-        })),
-      );
+    await tx.insert(areaLevel).values(
+      LIFE_AREA_IDS.map((area) => ({
+        userId,
+        area,
+        level: 1,
+        sinceWeek: weekStart(today),
+      })),
+    );
     await tx
       .insert(book)
       .values(SEED_BOOKS.map((b, i) => ({ userId, position: i, ...b })));
@@ -89,17 +91,19 @@ export const ensurePlan = cache(async (userId: string, today: string) => {
   });
 });
 
-/** The Mission and Money upgrades, added once to accounts made before they existed (and to new ones). */
+/** The Mission, Money and Mind upgrades, added once to accounts made before they existed (and to new ones). */
 export const ensureMission = cache(async (userId: string, today: string) => {
   const [plan] = await db
     .select({
       seeded: userPlan.missionSeeded,
       business: userPlan.businessSeeded,
+      mind: userPlan.mindSeeded,
     })
     .from(userPlan)
     .where(eq(userPlan.userId, userId));
   if (plan && !plan.seeded) await seedMission(userId, today);
   if (plan && !plan.business) await seedBusiness(userId);
+  if (plan && !plan.mind) await seedMind(userId);
 });
 
 /* ---------- habits ---------- */
@@ -117,94 +121,141 @@ async function doneIndex(
     ...new Set(habits.map((h) => h.blockId).filter((b): b is string => !!b)),
   ];
   const wants = (a: string) => habits.some((h) => h.auto === a);
-  const [checks, ticks, journals, spends, lines, ships, pushes, talks] =
-    await Promise.all([
-      db
-        .select({ habitId: habitCheck.habitId, day: habitCheck.day })
-        .from(habitCheck)
-        .where(
-          and(
-            eq(habitCheck.userId, userId),
-            gte(habitCheck.day, from),
-            lte(habitCheck.day, to),
-          ),
+  const [
+    checks,
+    ticks,
+    journals,
+    spends,
+    lines,
+    ships,
+    pushes,
+    talks,
+    reads,
+    practised,
+    ideas,
+  ] = await Promise.all([
+    db
+      .select({ habitId: habitCheck.habitId, day: habitCheck.day })
+      .from(habitCheck)
+      .where(
+        and(
+          eq(habitCheck.userId, userId),
+          gte(habitCheck.day, from),
+          lte(habitCheck.day, to),
         ),
-      blockIds.length
-        ? db
-            .select({ blockId: checkin.blockId, day: checkin.day })
-            .from(checkin)
-            .where(
-              and(
-                eq(checkin.userId, userId),
-                inArray(checkin.blockId, blockIds),
-                gte(checkin.day, from),
-                lte(checkin.day, to),
-              ),
-            )
-        : [],
-      db
-        .select({
-          day: journal.day,
-          a: journal.wentWell,
-          b: journal.improve,
-          c: journal.topTask,
-        })
-        .from(journal)
-        .where(
-          and(
-            eq(journal.userId, userId),
-            gte(journal.day, from),
-            lte(journal.day, to),
-          ),
+      ),
+    blockIds.length
+      ? db
+          .select({ blockId: checkin.blockId, day: checkin.day })
+          .from(checkin)
+          .where(
+            and(
+              eq(checkin.userId, userId),
+              inArray(checkin.blockId, blockIds),
+              gte(checkin.day, from),
+              lte(checkin.day, to),
+            ),
+          )
+      : [],
+    db
+      .select({
+        day: journal.day,
+        a: journal.wentWell,
+        b: journal.improve,
+        c: journal.topTask,
+      })
+      .from(journal)
+      .where(
+        and(
+          eq(journal.userId, userId),
+          gte(journal.day, from),
+          lte(journal.day, to),
         ),
-      db
-        .select({ day: expense.day })
-        .from(expense)
-        .where(
-          and(
-            eq(expense.userId, userId),
-            gte(expense.day, from),
-            lte(expense.day, to),
-          ),
+      ),
+    db
+      .select({ day: expense.day })
+      .from(expense)
+      .where(
+        and(
+          eq(expense.userId, userId),
+          gte(expense.day, from),
+          lte(expense.day, to),
         ),
-      wants("learnlog")
-        ? db
-            .select({ day: learnLog.day })
-            .from(learnLog)
-            .where(
-              and(
-                eq(learnLog.userId, userId),
-                gte(learnLog.day, from),
-                lte(learnLog.day, to),
-              ),
-            )
-        : [],
-      wants("ship")
-        ? db
-            .select({ day: projectShip.day })
-            .from(projectShip)
-            .where(
-              and(
-                eq(projectShip.userId, userId),
-                gte(projectShip.day, from),
-                lte(projectShip.day, to),
-              ),
-            )
-        : [],
-      wants("github") ? pushDays(userId) : new Set<string>(),
-      wants("interview")
-        ? db
-            .select({ day: interview.day })
-            .from(interview)
-            .where(
-              and(
-                eq(interview.userId, userId),
-                gte(interview.day, from),
-                lte(interview.day, to),
-              ),
-            )
-        : [],
-    ]);
+      ),
+    wants("learnlog")
+      ? db
+          .select({ day: learnLog.day })
+          .from(learnLog)
+          .where(
+            and(
+              eq(learnLog.userId, userId),
+              gte(learnLog.day, from),
+              lte(learnLog.day, to),
+            ),
+          )
+      : [],
+    wants("ship")
+      ? db
+          .select({ day: projectShip.day })
+          .from(projectShip)
+          .where(
+            and(
+              eq(projectShip.userId, userId),
+              gte(projectShip.day, from),
+              lte(projectShip.day, to),
+            ),
+          )
+      : [],
+    wants("github") ? pushDays(userId) : new Set<string>(),
+    wants("interview")
+      ? db
+          .select({ day: interview.day })
+          .from(interview)
+          .where(
+            and(
+              eq(interview.userId, userId),
+              gte(interview.day, from),
+              lte(interview.day, to),
+            ),
+          )
+      : [],
+    wants("reading")
+      ? db
+          .select({ day: readingLog.day })
+          .from(readingLog)
+          .where(
+            and(
+              eq(readingLog.userId, userId),
+              gte(readingLog.day, from),
+              lte(readingLog.day, to),
+            ),
+          )
+      : [],
+    wants("practice")
+      ? db
+          .select({ day: practiceCheck.day })
+          .from(practiceCheck)
+          .where(
+            and(
+              eq(practiceCheck.userId, userId),
+              gte(practiceCheck.day, from),
+              lte(practiceCheck.day, to),
+            ),
+          )
+      : [],
+    wants("idea")
+      ? db
+          .select({ day: bookNote.day })
+          .from(bookNote)
+          .where(
+            and(
+              eq(bookNote.userId, userId),
+              gte(bookNote.day, from),
+              lte(bookNote.day, to),
+            ),
+          )
+      : [],
+  ]);
   const checked = new Set(checks.map((c) => `${c.habitId}|${c.day}`));
   const ticked = new Set(ticks.map((t) => `${t.blockId}|${t.day}`));
   const journaled = new Set(
@@ -214,6 +265,9 @@ async function doneIndex(
   const learned = new Set(lines.map((l) => l.day));
   const shipped = new Set(ships.map((l) => l.day));
   const talked = new Set(talks.map((l) => l.day));
+  const read = new Set(reads.map((l) => l.day));
+  const didPractice = new Set(practised.map((l) => l.day));
+  const noted = new Set(ideas.map((l) => l.day));
   return (h, day) =>
     checked.has(`${h.id}|${day}`) ||
     (!!h.blockId && ticked.has(`${h.blockId}|${day}`)) ||
@@ -222,7 +276,10 @@ async function doneIndex(
     (h.auto === "learnlog" && learned.has(day)) ||
     (h.auto === "ship" && shipped.has(day)) ||
     (h.auto === "github" && pushes.has(day)) ||
-    (h.auto === "interview" && talked.has(day));
+    (h.auto === "interview" && talked.has(day)) ||
+    (h.auto === "reading" && read.has(day)) ||
+    (h.auto === "practice" && didPractice.has(day)) ||
+    (h.auto === "idea" && noted.has(day));
 }
 
 /** Days (in the viewer's time zone) with a public push to GitHub; empty when no username is set or GitHub can't be reached. */

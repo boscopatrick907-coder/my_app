@@ -34,10 +34,12 @@ export const STARTER_ROUTINE: BlockSeed[] = [
   { title: "AI project", detail: "Build a real project, phone away", area: "ai", startMin: t(18, 30), endMin: t(20), days: ALL_WEEKDAYS, focus: true },
   { title: "Business", detail: "New emails Mon, Wed, Fri; follow-ups and interviews Tue, Thu", area: "biz", startMin: t(20), endMin: t(21), days: ALL_WEEKDAYS, unit: "emails", target: 8 },
   { title: "Daily review", detail: "Tick the day, write tomorrow's 3 priorities", area: "life", startMin: t(21), endMin: t(21, 30), days: ALL_WEEKDAYS },
-  { title: "Screens off", detail: "Prepare bag and clothes for tomorrow", area: "body", startMin: t(21, 30), endMin: t(22), days: ALL_WEEKDAYS },
+  { title: "Mind reading", detail: "15 pages of my book, then one line of notes", area: "study", startMin: t(21, 30), endMin: t(21, 50), days: EVERY_DAY, unit: "pages", target: 15 },
+  { title: "Screens off", detail: "Prepare bag and clothes for tomorrow", area: "body", startMin: t(21, 50), endMin: t(22), days: ALL_WEEKDAYS },
   { title: "In bed by 22:00", detail: "", area: "body", startMin: t(22), endMin: t(22, 15), days: EVERY_DAY },
   { title: "Saturday morning", detail: "CA, my uncle's press, or a bigger project", area: "study", startMin: t(8), endMin: t(12), days: SAT, focus: true },
   { title: "Sunday morning", detail: "Football, work or rest", area: "life", startMin: t(8), endMin: t(12), days: SUN },
+  { title: "Long read", detail: "An hour with my book, notes at the end", area: "study", startMin: t(15), endMin: t(16), days: SUN, unit: "pages", target: 40 },
   { title: "Plan the week", detail: "Emails, learning, deadlines, any CA coming up", area: "life", startMin: t(18), endMin: t(18, 30), days: SUN },
 ];
 

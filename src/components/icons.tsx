@@ -25,8 +25,9 @@ export const IconMinus = (p: P) => (
 export const IconX = (p: P) => (
   <svg {...base} {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>
 );
-export const IconChevron = ({ dir = "right", ...p }: P & { dir?: "left" | "right" }) => (
-  <svg {...base} {...p}><path d={dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} /></svg>
+const CHEVRON = { left: "M15 6l-6 6 6 6", right: "M9 6l6 6-6 6", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6" };
+export const IconChevron = ({ dir = "right", ...p }: P & { dir?: keyof typeof CHEVRON }) => (
+  <svg {...base} {...p}><path d={CHEVRON[dir]} /></svg>
 );
 export const IconPencil = (p: P) => (
   <svg {...base} {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>
@@ -45,6 +46,9 @@ export const IconWallet = (p: P) => (
 );
 export const IconBook = (p: P) => (
   <svg {...base} {...p}><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19" /></svg>
+);
+export const IconBookOpen = (p: P) => (
+  <svg {...base} {...p}><path d="M3 5.5c2.5-1 5.5-1 9 1 3.5-2 6.5-2 9-1V19c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z" /><path d="M12 6.5V20" /></svg>
 );
 export const IconExternal = (p: P) => (
   <svg {...base} {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>

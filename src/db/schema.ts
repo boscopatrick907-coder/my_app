@@ -223,6 +223,8 @@ export const userPlan = pgTable("user_plan", {
   githubUser: text("github_user").default("").notNull(),
   /** Set once the Mission upgrade (learning path, projects, Learn AI block) has been added. */
   missionSeeded: boolean("mission_seeded").default(false).notNull(),
+  /** Set once the Mind upgrade (shelves, reading block, notes and practice) has been added. */
+  mindSeeded: boolean("mind_seeded").default(false).notNull(),
   /** Set once the Money upgrade (clients pipeline, offer, startup path) has been added. */
   businessSeeded: boolean("business_seeded").default(false).notNull(),
   /** The website offer and the email templates (see src/lib/business.ts). Null = the defaults. */
@@ -397,9 +399,79 @@ export const book = pgTable(
     /** One thing to keep from it, written when you finish. */
     takeaway: text("takeaway").default("").notNull(),
     doneOn: date("done_on", { mode: "string" }),
+    /** Topic shelf (see SHELVES in src/lib/mind.ts). */
+    shelf: text("shelf"),
+    pages: integer("pages"),
+    /** The page you're on. */
+    page: integer("page").default(0).notNull(),
+    startedOn: date("started_on", { mode: "string" }),
+    /** 1 to 5, set when finished. */
+    rating: integer("rating"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [index("book_user_idx").on(t.userId)],
+);
+
+/** Pages read on a day: the page you reached and how many pages that was. */
+export const readingLog = pgTable(
+  "reading_log",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    toPage: integer("to_page").notNull(),
+    pages: integer("pages").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.bookId, t.day] }),
+    index("reading_log_user_day_idx").on(t.userId, t.day),
+  ],
+);
+
+/**
+ * What you keep from a book. kind: "idea" | "quote" | "practice".
+ * A practice is something to do differently; it's active until endedOn is set.
+ */
+export const bookNote = pgTable(
+  "book_note",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    kind: text("kind").default("idea").notNull(),
+    text: text("text").notNull(),
+    page: integer("page"),
+    day: date("day", { mode: "string" }).notNull(),
+    endedOn: date("ended_on", { mode: "string" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("book_note_user_idx").on(t.userId, t.day)],
+);
+
+/** A day you did a practice. */
+export const practiceCheck = pgTable(
+  "practice_check",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    noteId: uuid("note_id")
+      .notNull()
+      .references(() => bookNote.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.noteId, t.day] }),
+    index("practice_check_user_day_idx").on(t.userId, t.day),
+  ],
 );
 
 /* ---------- mission: learning path, projects, applications ---------- */

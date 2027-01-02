@@ -4,7 +4,18 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
-import { IconChart, IconClock, IconCode, IconLevels, IconLogout, IconMore, IconSun, IconTarget, IconWallet } from "./icons";
+import {
+  IconBookOpen,
+  IconChart,
+  IconClock,
+  IconCode,
+  IconLevels,
+  IconLogout,
+  IconMore,
+  IconSun,
+  IconTarget,
+  IconWallet,
+} from "./icons";
 import styles from "./shell.module.css";
 
 const LINKS = [
@@ -12,6 +23,7 @@ const LINKS = [
   { href: "/plan", label: "Plan", Icon: IconLevels },
   { href: "/mission", label: "Mission", Icon: IconCode },
   { href: "/money", label: "Money", Icon: IconWallet },
+  { href: "/mind", label: "Mind", Icon: IconBookOpen },
   { href: "/dashboard", label: "Dashboard", Icon: IconChart },
   { href: "/goals", label: "Goals", Icon: IconTarget },
   { href: "/routine", label: "Timetable", Icon: IconClock },
@@ -22,7 +34,12 @@ export function RailNav() {
   return (
     <nav aria-label="Main" className={styles.railNav}>
       {LINKS.map(({ href, label, Icon }) => (
-        <Link key={href} href={href} className={styles.railLink} aria-current={path.startsWith(href) ? "page" : undefined}>
+        <Link
+          key={href}
+          href={href}
+          className={styles.railLink}
+          aria-current={path.startsWith(href) ? "page" : undefined}
+        >
           <Icon />
           {label}
         </Link>
@@ -31,13 +48,18 @@ export function RailNav() {
   );
 }
 
-/** Phone tabs: the four daily screens, then More for stats, goals, timetable and settings. */
+/** Phone tabs: the four daily screens, then More for reading, stats, goals, timetable and settings. */
 const TABS = [
   { href: "/today", label: "Today", Icon: IconSun, match: ["/today"] },
   { href: "/plan", label: "Plan", Icon: IconLevels, match: ["/plan"] },
   { href: "/money", label: "Money", Icon: IconWallet, match: ["/money"] },
   { href: "/mission", label: "Mission", Icon: IconCode, match: ["/mission"] },
-  { href: "/more", label: "More", Icon: IconMore, match: ["/more", "/goals", "/routine", "/dashboard", "/focus"] },
+  {
+    href: "/more",
+    label: "More",
+    Icon: IconMore,
+    match: ["/more", "/goals", "/routine", "/dashboard", "/focus", "/mind"],
+  },
 ] as const;
 
 export function TabBar() {
@@ -45,7 +67,14 @@ export function TabBar() {
   return (
     <nav aria-label="Main" className={styles.tabbar}>
       {TABS.map(({ href, label, Icon, match }) => (
-        <Link key={href} href={href} className={styles.tab} aria-current={match.some((m) => path.startsWith(m)) ? "page" : undefined}>
+        <Link
+          key={href}
+          href={href}
+          className={styles.tab}
+          aria-current={
+            match.some((m) => path.startsWith(m)) ? "page" : undefined
+          }
+        >
           <Icon />
           <span>{label}</span>
         </Link>
@@ -60,7 +89,9 @@ export function SignOutButton({ compact = false }: { compact?: boolean }) {
   return (
     <button
       type="button"
-      className={compact ? "icon-btn" : `btn btn-ghost btn-sm ${styles.signOut}`}
+      className={
+        compact ? "icon-btn" : `btn btn-ghost btn-sm ${styles.signOut}`
+      }
       aria-label="Sign out"
       disabled={pending}
       onClick={() =>

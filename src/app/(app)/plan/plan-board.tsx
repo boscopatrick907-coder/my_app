@@ -148,7 +148,7 @@ export function PlanBoard(props: {
           },
           {
             id: "reading",
-            label: "Reading",
+            label: "Articles",
             content: <Reading items={props.books} />,
           },
           {
@@ -474,7 +474,7 @@ type Editing =
   | { kind: "finish"; item: ReadingView };
 
 function Reading({ items }: { items: ReadingView[] }) {
-  const [tab, setTab] = useState<"book" | "other">("book");
+  const tab = "other" as "book" | "other";
   const [editing, setEditing] = useState<Editing | null>(null);
   const { error, submit } = useSubmit();
   const list = items.filter((b) =>
@@ -486,29 +486,15 @@ function Reading({ items }: { items: ReadingView[] }) {
   return (
     <section className={`card ${styles.panel}`} aria-labelledby="books-title">
       <div className={styles.panelHead}>
-        <h2 id="books-title">Reading</h2>
+        <h2 id="books-title">Articles, papers and talks</h2>
         <span className="num">
           {read} of {list.length} done
         </span>
       </div>
-      <div className={styles.tabs} role="tablist" aria-label="Reading list">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "book"}
-          onClick={() => setTab("book")}
-        >
-          Books
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "other"}
-          onClick={() => setTab("other")}
-        >
-          Articles, papers and talks
-        </button>
-      </div>
+      <p className={styles.panelNote}>
+        Your books, tonight&apos;s pages and your notes are on the{" "}
+        <Link href="/mind">Mind page</Link>.
+      </p>
       <p className={styles.panelNote}>
         {tab === "book"
           ? "In this order, one at a time. Your 10 pages a day go here."

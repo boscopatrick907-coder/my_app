@@ -7,6 +7,7 @@ import { IconCheck, IconLink } from "@/components/icons";
 import { lifeArea } from "@/lib/plan";
 import type { HabitToday } from "@/lib/plan-queries";
 import { LineForm } from "../mission/learn-tab";
+import { PageForm, PracticeCard } from "../mind/parts";
 import styles from "./plan-today.module.css";
 
 type Journal = { wentWell: string; improve: string; topTask: string } | null;
@@ -121,6 +122,23 @@ function CodeCheck({
 
 type Patch = { id: string; done: boolean };
 
+type ReadingToday = {
+  book: {
+    id: string;
+    title: string;
+    page: number;
+    pages: number | null;
+  } | null;
+  readToday: { pages: number; toPage: number } | null;
+  practice: {
+    id: string;
+    text: string;
+    bookTitle: string;
+    days: string[];
+  } | null;
+  idea: { text: string; bookTitle: string } | null;
+};
+
 export function Minimums({
   day,
   isToday,
@@ -128,6 +146,7 @@ export function Minimums({
   focus,
   code,
   learnLine = "",
+  reading,
 }: {
   day: string;
   isToday: boolean;
@@ -136,6 +155,8 @@ export function Minimums({
   code: string[];
   /** Today's "what I learned" line, if written. */
   learnLine?: string;
+  /** The book you're reading, the practice from it and a note to reread. */
+  reading?: ReadingToday;
 }) {
   const [habits, patch] = useOptimistic(initial, (state, p: Patch) =>
     state.map((h) =>
@@ -267,6 +288,33 @@ export function Minimums({
                   <LineForm day={day} value="" />
                 </span>
               ))}
+            {h.auto === "reading" &&
+              (reading?.book ? (
+                <span className={styles.readBox}>
+                  <span className={styles.readTitle}>
+                    {reading.book.title}
+                    {reading.readToday
+                      ? `: ${reading.readToday.pages} pages read, now on page ${reading.readToday.toPage}`
+                      : reading.book.pages
+                        ? `, page ${reading.book.page} of ${reading.book.pages}`
+                        : ""}
+                  </span>
+                  {isToday && (
+                    <PageForm
+                      key={reading.readToday?.toPage ?? "none"}
+                      bookId={reading.book.id}
+                      page={reading.book.page}
+                      pages={reading.book.pages}
+                      day={day}
+                      compact
+                    />
+                  )}
+                </span>
+              ) : (
+                <Link href="/mind" className={styles.miniLink}>
+                  Pick the book to read
+                </Link>
+              ))}
             {h.auto === "github" && !h.done && (
               <Link href="/mission#build" className={styles.miniLink}>
                 Ticks itself when you push
@@ -275,6 +323,29 @@ export function Minimums({
           </HabitRow>
         ))}
       </ul>
+
+      {(reading?.practice || reading?.idea) && (
+        <div className={styles.fromReading}>
+          {reading.practice && (
+            <PracticeCard
+              id={reading.practice.id}
+              text={reading.practice.text}
+              bookTitle={reading.practice.bookTitle}
+              today={day}
+              days={reading.practice.days}
+              showEnd={false}
+            />
+          )}
+          {reading.idea && (
+            <figure className={styles.rereadIdea}>
+              <figcaption>
+                To reread today, from {reading.idea.bookTitle}
+              </figcaption>
+              <blockquote>{reading.idea.text}</blockquote>
+            </figure>
+          )}
+        </div>
+      )}
 
       {auto.length > 0 && (
         <p className={styles.autoNote}>

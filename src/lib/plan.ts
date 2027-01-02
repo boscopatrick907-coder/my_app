@@ -48,13 +48,14 @@ export const LIFE_AREAS = [
   {
     id: "mind",
     name: "Mind and studies",
-    identity: "I learn deeply, think clearly and finish what I study.",
-    why: "Strong grades and a trained mind open every other door this year.",
+    identity:
+      "I learn deeply, think clearly, and turn what I read into how I live.",
+    why: "Strong grades open the scholarship doors; books on people, money and business make you someone others follow.",
     levels: [
-      "2 focused study blocks a day, 5 days a week",
-      "4 blocks a day; I test myself instead of rereading; I pass every course",
-      "Top 10 in my class; classmates come to me for help",
-      "Top 3 or scholarship-level grades; 12+ books and papers read in a year",
+      "2 focused study blocks a day; I read every night, even 5 pages",
+      "I test myself instead of rereading; a book finished every 2 weeks, with notes",
+      "Top 10 in my class; 12 books by June, each with one thing I now do differently",
+      "Scholarship-level grades; 24 books a year; I can explain what I read to anyone",
     ],
   },
   {
@@ -167,7 +168,8 @@ type SeedHabit = {
  * Habits that tick themselves: journal (a journal entry that day), expense (an
  * expense noted), code (handled on Today), github (a public push that day),
  * learnlog (a "what I learned" line), ship (something shipped for a project),
- * interview (a problem interview logged).
+ * interview (a problem interview logged), reading (pages logged),
+ * practice (a practice from a book done), idea (a note from a book written).
  */
 export type HabitAuto =
   | "journal"
@@ -176,7 +178,10 @@ export type HabitAuto =
   | "github"
   | "learnlog"
   | "ship"
-  | "interview";
+  | "interview"
+  | "reading"
+  | "practice"
+  | "idea";
 
 const MON_FRI = 0b0011111;
 
@@ -199,6 +204,25 @@ export const SEED_HABITS: SeedHabit[] = [
   },
   { area: "mind", title: "Review today's notes (10 min)", days: MON_FRI },
   { area: "mind", title: "Read 10 pages", block: "Read" },
+  {
+    area: "mind",
+    title: "Evening reading: 15 pages of my book",
+    auto: "reading",
+  },
+  {
+    area: "mind",
+    title: "Practise what I'm reading",
+    cadence: "week",
+    target: 4,
+    auto: "practice",
+  },
+  {
+    area: "mind",
+    title: "Write down 3 ideas from my book",
+    cadence: "week",
+    target: 3,
+    auto: "idea",
+  },
   { area: "mind", title: "Past questions for each course", cadence: "week" },
   {
     area: "mind",

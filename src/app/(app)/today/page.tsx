@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { addDays, isDay, nowIn, weekStart, weekdayIndex } from "@/lib/dates";
 import { getBusinessJob } from "@/lib/business-queries";
+import { PAGES_PER_NIGHT } from "@/lib/mind";
+import { getReadingToday } from "@/lib/mind-queries";
 import { lessonLabel } from "@/lib/mission";
 import { getLearnLine, getLessons } from "@/lib/mission-queries";
 import {
@@ -48,6 +50,7 @@ async function TodayView({
     lessons,
     learnLine,
     job,
+    reading,
   ] = await Promise.all([
     getDay(user.id, requested),
     getHabitsForDay(user.id, requested, basics.planStart),
@@ -58,6 +61,7 @@ async function TodayView({
     getLessons(user.id, requested),
     getLearnLine(user.id, requested),
     getBusinessJob(user.id, requested),
+    getReadingToday(user.id, requested),
   ]);
   const business = blocks.find((b) => b.title === "Business");
   const notes: Record<string, { text: string; href: string }> =
@@ -69,6 +73,15 @@ async function TodayView({
     );
   if (business && job)
     notes[business.id] = { text: job, href: "/money#clients" };
+  for (const id of reading.readingBlocks) {
+    const b = reading.book;
+    notes[id] = b
+      ? {
+          text: `${b.title}: aim for page ${b.pages ? Math.min(b.pages, b.page + PAGES_PER_NIGHT) : b.page + PAGES_PER_NIGHT}`,
+          href: "/mind",
+        }
+      : { text: "No book open: pick the next one", href: "/mind" };
+  }
   const first = user.name.split(" ")[0];
   const isToday = requested === now.day;
   const code = basics.code.split("\n").filter(Boolean);
@@ -123,6 +136,7 @@ async function TodayView({
           focus={basics.focus}
           code={code}
           learnLine={learnLine}
+          reading={reading}
         />
       }
       habitCount={`${daily.filter((h) => h.done).length}/${daily.length}`}

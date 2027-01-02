@@ -43,6 +43,13 @@
       "when": 1798867789638,
       "tag": "0005_business",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798869350045,
+      "tag": "0006_mind",
+      "breakpoints": true
     }
   ]
 }

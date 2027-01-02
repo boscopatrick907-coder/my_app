@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { IconBook, IconChart, IconChevron, IconClock, IconFocus, IconTarget, IconWallet } from "@/components/icons";
+import {
+  IconBook,
+  IconBookOpen,
+  IconChart,
+  IconChevron,
+  IconClock,
+  IconFocus,
+  IconTarget,
+  IconWallet,
+} from "@/components/icons";
 import { SignOutButton } from "@/components/nav";
 import { Mark } from "@/components/ndop";
 import { InstallButton } from "@/components/pwa";
@@ -11,12 +20,48 @@ import styles from "./more.module.css";
 export const metadata: Metadata = { title: "More" };
 
 const LINKS = [
-  { href: "/dashboard", label: "Stats", hint: "Streaks and progress across the plan", Icon: IconChart },
-  { href: "/focus", label: "Focus", hint: "Block distracting apps during focus time", Icon: IconFocus },
-  { href: "/goals", label: "Goals", hint: "What you're working towards", Icon: IconTarget },
-  { href: "/routine", label: "Timetable", hint: "Change your blocks and times", Icon: IconClock },
-  { href: "/plan/review", label: "Weekly review", hint: "Score the week every Sunday", Icon: IconBook },
-  { href: "/money", label: "Money", hint: "Clients, the startup, expenses", Icon: IconWallet },
+  {
+    href: "/mind",
+    label: "Mind",
+    hint: "Your books, tonight's pages, notes and practice",
+    Icon: IconBookOpen,
+  },
+  {
+    href: "/dashboard",
+    label: "Stats",
+    hint: "Streaks and progress across the plan",
+    Icon: IconChart,
+  },
+  {
+    href: "/focus",
+    label: "Focus",
+    hint: "Block distracting apps during focus time",
+    Icon: IconFocus,
+  },
+  {
+    href: "/goals",
+    label: "Goals",
+    hint: "What you're working towards",
+    Icon: IconTarget,
+  },
+  {
+    href: "/routine",
+    label: "Timetable",
+    hint: "Change your blocks and times",
+    Icon: IconClock,
+  },
+  {
+    href: "/plan/review",
+    label: "Weekly review",
+    hint: "Score the week every Sunday",
+    Icon: IconBook,
+  },
+  {
+    href: "/money",
+    label: "Money",
+    hint: "Clients, the startup, expenses",
+    Icon: IconWallet,
+  },
 ] as const;
 
 export default function MorePage() {
