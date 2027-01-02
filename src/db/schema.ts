@@ -223,6 +223,12 @@ export const userPlan = pgTable("user_plan", {
   githubUser: text("github_user").default("").notNull(),
   /** Set once the Mission upgrade (learning path, projects, Learn AI block) has been added. */
   missionSeeded: boolean("mission_seeded").default(false).notNull(),
+  /** Set once the Body upgrade (home program, run, care, style) has been added. */
+  bodySeeded: boolean("body_seeded").default(false).notNull(),
+  /** Monday the 12-week home program started. */
+  bodyStart: date("body_start", { mode: "string" }),
+  /** "thu" | "sun": the day of the weekly run. */
+  runDay: text("run_day").default("sun").notNull(),
   /** Set once the Mind upgrade (shelves, reading block, notes and practice) has been added. */
   mindSeeded: boolean("mind_seeded").default(false).notNull(),
   /** Set once the Money upgrade (clients pipeline, offer, startup path) has been added. */
@@ -472,6 +478,88 @@ export const practiceCheck = pgTable(
     primaryKey({ columns: [t.noteId, t.day] }),
     index("practice_check_user_day_idx").on(t.userId, t.day),
   ],
+);
+
+/* ---------- body: home program, runs, care, style ---------- */
+
+/** A workout done. kind: "strength" | "mobility" | "long" | "run". feel: "easy" | "ok" | "hard". */
+export const workoutLog = pgTable(
+  "workout_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    /** Session id from the program, e.g. "A". */
+    session: text("session").default("").notNull(),
+    week: integer("week"),
+    rounds: integer("rounds"),
+    minutes: integer("minutes"),
+    meters: integer("meters"),
+    pushups: integer("pushups"),
+    feel: text("feel").default("ok").notNull(),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("workout_log_user_day_idx").on(t.userId, t.day)],
+);
+
+/** The fitness test, every 4 weeks. */
+export const bodyTest = pgTable(
+  "body_test",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    pushups: integer("pushups"),
+    plankSec: integer("plank_sec"),
+    squats: integer("squats"),
+    runMin: integer("run_min"),
+    weightKg: integer("weight_kg"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("body_test_user_idx").on(t.userId, t.day)],
+);
+
+/** Something to do every few days: haircut, nails, ironing… */
+export const groomTask = pgTable(
+  "groom_task",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    title: text("title").notNull(),
+    everyDays: integer("every_days").notNull(),
+    lastDone: date("last_done", { mode: "string" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("groom_task_user_idx").on(t.userId)],
+);
+
+/** A wardrobe piece or a care product. list: "wardrobe" | "care". status: "check" | "have" | "need". */
+export const bodyItem = pgTable(
+  "body_item",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    list: text("list").notNull(),
+    category: text("category").default("").notNull(),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    note: text("note").default("").notNull(),
+    status: text("status").default("check").notNull(),
+    priceFcfa: integer("price_fcfa"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("body_item_user_idx").on(t.userId, t.list)],
 );
 
 /* ---------- mission: learning path, projects, applications ---------- */

@@ -8,6 +8,7 @@ import { lifeArea } from "@/lib/plan";
 import type { HabitToday } from "@/lib/plan-queries";
 import { LineForm } from "../mission/learn-tab";
 import { PageForm, PracticeCard } from "../mind/parts";
+import { GroomDue } from "../body/groom-due";
 import styles from "./plan-today.module.css";
 
 type Journal = { wentWell: string; improve: string; topTask: string } | null;
@@ -147,6 +148,7 @@ export function Minimums({
   code,
   learnLine = "",
   reading,
+  body,
 }: {
   day: string;
   isToday: boolean;
@@ -157,6 +159,12 @@ export function Minimums({
   learnLine?: string;
   /** The book you're reading, the practice from it and a note to reread. */
   reading?: ReadingToday;
+  /** Today's workout and the grooming that's due. */
+  body?: {
+    session: { id: string; name: string; kind: string };
+    done: boolean;
+    due: { id: string; title: string }[];
+  };
 }) {
   const [habits, patch] = useOptimistic(initial, (state, p: Patch) =>
     state.map((h) =>
@@ -288,6 +296,13 @@ export function Minimums({
                   <LineForm day={day} value="" />
                 </span>
               ))}
+            {h.auto === "workout" && !h.done && body && (
+              <Link href="/body" className={styles.miniLink}>
+                {body.session.kind === "rest"
+                  ? "Rest day: a walk counts, log it on Body"
+                  : `${body.session.name}: open it`}
+              </Link>
+            )}
             {h.auto === "reading" &&
               (reading?.book ? (
                 <span className={styles.readBox}>
@@ -323,6 +338,10 @@ export function Minimums({
           </HabitRow>
         ))}
       </ul>
+
+      {body && body.due.length > 0 && isToday && (
+        <GroomDue day={day} due={body.due} />
+      )}
 
       {(reading?.practice || reading?.idea) && (
         <div className={styles.fromReading}>

@@ -8,6 +8,7 @@ import {
   IconChevron,
   IconClock,
   IconFocus,
+  IconRun,
   IconTarget,
   IconWallet,
 } from "@/components/icons";
@@ -25,6 +26,12 @@ const LINKS = [
     label: "Mind",
     hint: "Your books, tonight's pages, notes and practice",
     Icon: IconBookOpen,
+  },
+  {
+    href: "/body",
+    label: "Body",
+    hint: "Today's workout, the weekly run, skin care and clothes",
+    Icon: IconRun,
   },
   {
     href: "/dashboard",

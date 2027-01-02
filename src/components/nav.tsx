@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import {
   IconBookOpen,
   IconChart,
+  IconRun,
   IconClock,
   IconCode,
   IconLevels,
@@ -24,6 +25,7 @@ const LINKS = [
   { href: "/mission", label: "Mission", Icon: IconCode },
   { href: "/money", label: "Money", Icon: IconWallet },
   { href: "/mind", label: "Mind", Icon: IconBookOpen },
+  { href: "/body", label: "Body", Icon: IconRun },
   { href: "/dashboard", label: "Dashboard", Icon: IconChart },
   { href: "/goals", label: "Goals", Icon: IconTarget },
   { href: "/routine", label: "Timetable", Icon: IconClock },
@@ -58,7 +60,15 @@ const TABS = [
     href: "/more",
     label: "More",
     Icon: IconMore,
-    match: ["/more", "/goals", "/routine", "/dashboard", "/focus", "/mind"],
+    match: [
+      "/more",
+      "/goals",
+      "/routine",
+      "/dashboard",
+      "/focus",
+      "/mind",
+      "/body",
+    ],
   },
 ] as const;
 

@@ -36,13 +36,14 @@ export const LIFE_AREAS = [
   {
     id: "body",
     name: "Body",
-    identity: "I'm strong, rested and I take care of the body I live in.",
-    why: "Sleep and training power every other area, and all of it is free.",
+    identity:
+      "I'm strong, rested, well dressed and I take care of the body I live in.",
+    why: "Energy, presence and first impressions: all free, all trained at home.",
     levels: [
-      "Fixed sleep 5 nights a week; 3 workouts a week",
-      "Fixed sleep every night; 30 push-ups in a row; run 2 km without stopping",
-      "50 push-ups in a row; run 5 km; 5 pull-ups",
-      "Run 10 km; 10+ pull-ups; I teach the routine to a friend",
+      "Fixed sleep 5 nights a week; the morning workout 5 days a week; skin care twice a day",
+      "30 push-ups in a row; run 20 minutes without stopping; a clean, fitting basic wardrobe",
+      "50 push-ups in a row; run 30 minutes or 5 km; groomed and dressed well every day",
+      "Run 10 km; 10 pull-ups; people ask me how I train and how I dress",
     ],
   },
   {
@@ -169,7 +170,8 @@ type SeedHabit = {
  * expense noted), code (handled on Today), github (a public push that day),
  * learnlog (a "what I learned" line), ship (something shipped for a project),
  * interview (a problem interview logged), reading (pages logged),
- * practice (a practice from a book done), idea (a note from a book written).
+ * practice (a practice from a book done), idea (a note from a book written),
+ * workout (any workout logged), strength (a strength session), run (a run).
  */
 export type HabitAuto =
   | "journal"
@@ -181,7 +183,10 @@ export type HabitAuto =
   | "interview"
   | "reading"
   | "practice"
-  | "idea";
+  | "idea"
+  | "workout"
+  | "strength"
+  | "run";
 
 const MON_FRI = 0b0011111;
 
@@ -191,10 +196,25 @@ export const SEED_HABITS: SeedHabit[] = [
     title: "In bed and up at my fixed times",
     block: "In bed by 22:00",
   },
-  { area: "body", title: "20 min workout or brisk walk" },
+  { area: "body", title: "Today's home workout", auto: "workout" },
+  { area: "body", title: "Morning skin care: wash, moisturise, sunscreen" },
+  { area: "body", title: "Evening skin care: wash, moisturise" },
   { area: "body", title: "About 2 litres of water, simple food" },
   { area: "body", title: "Clean clothes, groomed, standing tall" },
-  { area: "body", title: "Workout: 3 rounds", cadence: "week", target: 3 },
+  {
+    area: "body",
+    title: "3 strength sessions",
+    cadence: "week",
+    target: 3,
+    auto: "strength",
+  },
+  {
+    area: "body",
+    title: "The weekly run: Thursday or Sunday",
+    cadence: "week",
+    target: 1,
+    auto: "run",
+  },
 
   {
     area: "mind",

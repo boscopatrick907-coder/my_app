@@ -3,13 +3,26 @@
 import { useEffect, useId, useState } from "react";
 import styles from "./tabs.module.css";
 
-export type Tab = { id: string; label: string; count?: string; content: React.ReactNode };
+export type Tab = {
+  id: string;
+  label: string;
+  count?: string;
+  content: React.ReactNode;
+};
 
 /**
  * One screen, a few short views. The open tab follows the URL hash (#journal), so links can open a
  * tab, and the choice survives going back. Only the open tab is rendered.
  */
-export function Tabs({ tabs, initial, label }: { tabs: Tab[]; initial?: string; label: string }) {
+export function Tabs({
+  tabs,
+  initial,
+  label,
+}: {
+  tabs: Tab[];
+  initial?: string;
+  label: string;
+}) {
   const base = useId();
   const [open, setOpen] = useState(initial ?? tabs[0].id);
   const ids = tabs.map((t) => t.id).join(" ");
@@ -42,7 +55,8 @@ export function Tabs({ tabs, initial, label }: { tabs: Tab[]; initial?: string; 
             className={styles.tab}
             onClick={() => choose(t.id)}
             onKeyDown={(e) => {
-              const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              const d =
+                e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
               if (!d) return;
               const next = tabs[(i + d + tabs.length) % tabs.length];
               choose(next.id);
@@ -50,11 +64,18 @@ export function Tabs({ tabs, initial, label }: { tabs: Tab[]; initial?: string; 
             }}
           >
             {t.label}
-            {t.count && <span className={`num ${styles.count}`}>{t.count}</span>}
+            {t.count && (
+              <span className={`num ${styles.count}`}>{t.count}</span>
+            )}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-${current.id}`} className={styles.panel}>
+      <div
+        role="tabpanel"
+        id={`${base}-panel`}
+        aria-labelledby={`${base}-${current.id}`}
+        className={styles.panel}
+      >
         {current.content}
       </div>
     </div>

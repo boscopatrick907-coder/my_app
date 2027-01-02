@@ -8,7 +8,15 @@ import styles from "./sheet.module.css";
  * A modal dialog (a bottom sheet on phones). Rendered only while open so its
  * form state starts fresh each time.
  */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -30,7 +38,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
           <h2 id="sheet-title" className="display">
             {title}
           </h2>
-          <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Close"
+            onClick={onClose}
+          >
             <IconX />
           </button>
         </header>

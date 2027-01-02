@@ -50,6 +50,13 @@
       "when": 1798869350045,
       "tag": "0006_mind",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798870432013,
+      "tag": "0007_body",
+      "breakpoints": true
     }
   ]
 }

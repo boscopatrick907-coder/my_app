@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { addDays, isDay, nowIn, weekStart, weekdayIndex } from "@/lib/dates";
+import { getBodyToday } from "@/lib/body-queries";
 import { getBusinessJob } from "@/lib/business-queries";
 import { PAGES_PER_NIGHT } from "@/lib/mind";
 import { getReadingToday } from "@/lib/mind-queries";
@@ -51,6 +52,7 @@ async function TodayView({
     learnLine,
     job,
     reading,
+    body,
   ] = await Promise.all([
     getDay(user.id, requested),
     getHabitsForDay(user.id, requested, basics.planStart),
@@ -62,6 +64,7 @@ async function TodayView({
     getLearnLine(user.id, requested),
     getBusinessJob(user.id, requested),
     getReadingToday(user.id, requested),
+    getBodyToday(user.id, requested),
   ]);
   const business = blocks.find((b) => b.title === "Business");
   const notes: Record<string, { text: string; href: string }> =
@@ -73,6 +76,26 @@ async function TodayView({
     );
   if (business && job)
     notes[business.id] = { text: job, href: "/money#clients" };
+  const k = body.session.kind;
+  for (const b of blocks) {
+    const text =
+      b.title === "Home workout"
+        ? k === "long"
+          ? "Light today: the long session is at 07:00"
+          : k === "run"
+            ? "Run day: the plan is on Body"
+            : k === "rest"
+              ? "Rest day: a walk counts"
+              : body.session.name
+        : b.title === "Saturday long session"
+          ? body.session.name
+          : b.title === "Run"
+            ? k === "run"
+              ? "The weekly run: this week's plan"
+              : "You run on Thursday: rest or walk"
+            : null;
+    if (text) notes[b.id] = { text, href: "/body" };
+  }
   for (const id of reading.readingBlocks) {
     const b = reading.book;
     notes[id] = b
@@ -137,6 +160,7 @@ async function TodayView({
           code={code}
           learnLine={learnLine}
           reading={reading}
+          body={body}
         />
       }
       habitCount={`${daily.filter((h) => h.done).length}/${daily.length}`}

@@ -13,6 +13,7 @@ import {
   interview,
   practiceCheck,
   readingLog,
+  workoutLog,
   journal,
   learnLog,
   monthPlan,
@@ -25,6 +26,7 @@ import {
 } from "@/db/schema";
 import { addDays, dayIn, monthOf, runsOn, weekStart } from "./dates";
 import { githubPushTimes } from "./github";
+import { seedBody } from "./body-seed";
 import { seedBusiness } from "./business-seed";
 import { seedMind } from "./mind-seed";
 import { seedMission } from "./mission-seed";
@@ -91,19 +93,21 @@ export const ensurePlan = cache(async (userId: string, today: string) => {
   });
 });
 
-/** The Mission, Money and Mind upgrades, added once to accounts made before they existed (and to new ones). */
+/** The Mission, Money, Mind and Body upgrades, added once to accounts made before they existed (and to new ones). */
 export const ensureMission = cache(async (userId: string, today: string) => {
   const [plan] = await db
     .select({
       seeded: userPlan.missionSeeded,
       business: userPlan.businessSeeded,
       mind: userPlan.mindSeeded,
+      body: userPlan.bodySeeded,
     })
     .from(userPlan)
     .where(eq(userPlan.userId, userId));
   if (plan && !plan.seeded) await seedMission(userId, today);
   if (plan && !plan.business) await seedBusiness(userId);
   if (plan && !plan.mind) await seedMind(userId);
+  if (plan && !plan.body) await seedBody(userId, today);
 });
 
 /* ---------- habits ---------- */
@@ -133,6 +137,7 @@ async function doneIndex(
     reads,
     practised,
     ideas,
+    workouts,
   ] = await Promise.all([
     db
       .select({ habitId: habitCheck.habitId, day: habitCheck.day })
@@ -255,6 +260,18 @@ async function doneIndex(
             ),
           )
       : [],
+    wants("workout") || wants("strength") || wants("run")
+      ? db
+          .select({ day: workoutLog.day, kind: workoutLog.kind })
+          .from(workoutLog)
+          .where(
+            and(
+              eq(workoutLog.userId, userId),
+              gte(workoutLog.day, from),
+              lte(workoutLog.day, to),
+            ),
+          )
+      : [],
   ]);
   const checked = new Set(checks.map((c) => `${c.habitId}|${c.day}`));
   const ticked = new Set(ticks.map((t) => `${t.blockId}|${t.day}`));
@@ -268,6 +285,15 @@ async function doneIndex(
   const read = new Set(reads.map((l) => l.day));
   const didPractice = new Set(practised.map((l) => l.day));
   const noted = new Set(ideas.map((l) => l.day));
+  const trained = new Set(workouts.map((l) => l.day));
+  const strong = new Set(
+    workouts
+      .filter((l) => l.kind === "strength" || l.kind === "long")
+      .map((l) => l.day),
+  );
+  const ran = new Set(
+    workouts.filter((l) => l.kind === "run").map((l) => l.day),
+  );
   return (h, day) =>
     checked.has(`${h.id}|${day}`) ||
     (!!h.blockId && ticked.has(`${h.blockId}|${day}`)) ||
@@ -279,7 +305,10 @@ async function doneIndex(
     (h.auto === "interview" && talked.has(day)) ||
     (h.auto === "reading" && read.has(day)) ||
     (h.auto === "practice" && didPractice.has(day)) ||
-    (h.auto === "idea" && noted.has(day));
+    (h.auto === "idea" && noted.has(day)) ||
+    (h.auto === "workout" && trained.has(day)) ||
+    (h.auto === "strength" && strong.has(day)) ||
+    (h.auto === "run" && ran.has(day));
 }
 
 /** Days (in the viewer's time zone) with a public push to GitHub; empty when no username is set or GitHub can't be reached. */

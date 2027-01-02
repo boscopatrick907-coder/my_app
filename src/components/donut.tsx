@@ -3,13 +3,22 @@
 import { useId, useState } from "react";
 import styles from "./charts.module.css";
 
-export type Slice = { key: string; label: string; value: number; color: string; display?: string };
+export type Slice = {
+  key: string;
+  label: string;
+  value: number;
+  color: string;
+  display?: string;
+};
 
 const TAU = Math.PI * 2;
 
 function arc(cx: number, cy: number, r: number, a0: number, a1: number) {
   const large = a1 - a0 > Math.PI ? 1 : 0;
-  const p = (a: number) => [cx + r * Math.sin(a), cy - r * Math.cos(a)].map((v) => v.toFixed(2)).join(" ");
+  const p = (a: number) =>
+    [cx + r * Math.sin(a), cy - r * Math.cos(a)]
+      .map((v) => v.toFixed(2))
+      .join(" ");
   return `M ${p(a0)} A ${r} ${r} 0 ${large} 1 ${p(a1)}`;
 }
 
@@ -44,7 +53,12 @@ export function Donut({
     const before = visible.slice(0, i).reduce((acc, x) => acc + x.value, 0);
     const a = (before / total) * TAU;
     const span = (s.value / total) * TAU;
-    return { ...s, a0: a + gap / 2, a1: a + span - gap / 2, share: s.value / total };
+    return {
+      ...s,
+      a0: a + gap / 2,
+      a1: a + span - gap / 2,
+      share: s.value / total,
+    };
   });
   const hit = arcs.find((s) => s.key === active);
 
@@ -54,12 +68,32 @@ export function Donut({
         {title}
       </figcaption>
       <div className={styles.donutWrap}>
-        <svg viewBox={`0 0 ${size} ${size}`} className={styles.donut} role="img" aria-label={`${title}: ${slices.map((s) => `${s.label} ${s.display ?? s.value}`).join(", ")}`}>
-          <circle cx={c} cy={c} r={r} fill="none" stroke="var(--empty)" strokeWidth={stroke} />
+        <svg
+          viewBox={`0 0 ${size} ${size}`}
+          className={styles.donut}
+          role="img"
+          aria-label={`${title}: ${slices.map((s) => `${s.label} ${s.display ?? s.value}`).join(", ")}`}
+        >
+          <circle
+            cx={c}
+            cy={c}
+            r={r}
+            fill="none"
+            stroke="var(--empty)"
+            strokeWidth={stroke}
+          />
           {total > 0 &&
             arcs.map((s) =>
               s.a1 - s.a0 >= TAU - 0.001 ? (
-                <circle key={s.key} cx={c} cy={c} r={r} fill="none" stroke={s.color} strokeWidth={stroke} />
+                <circle
+                  key={s.key}
+                  cx={c}
+                  cy={c}
+                  r={r}
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth={stroke}
+                />
               ) : (
                 <path
                   key={s.key}
@@ -71,7 +105,10 @@ export function Donut({
                   opacity={active && active !== s.key ? 0.35 : 1}
                   onMouseEnter={() => setActive(s.key)}
                   onMouseLeave={() => setActive(null)}
-                  style={{ transition: "opacity .15s, stroke-width .15s", cursor: "default" }}
+                  style={{
+                    transition: "opacity .15s, stroke-width .15s",
+                    cursor: "default",
+                  }}
                 />
               ),
             )}

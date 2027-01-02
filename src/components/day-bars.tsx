@@ -13,12 +13,24 @@ export function DayBars({ days, today }: { days: Day[]; today: string }) {
   return (
     <figure className={styles.barsFig}>
       <div className={styles.barsHead}>
-        <figcaption className={styles.figTitle}>Last {days.length} days</figcaption>
+        <figcaption className={styles.figTitle}>
+          Last {days.length} days
+        </figcaption>
         <p className={`${styles.readout} num`} aria-live="polite">
           {hit ? (
             <>
-              {hit.total ? <b>{Math.round(hit.ratio * 100)}%</b> : <b>Nothing planned</b>}{" "}
-              {hit.day === today ? "today" : formatDay(hit.day, { weekday: "short", day: "numeric", month: "short" })}
+              {hit.total ? (
+                <b>{Math.round(hit.ratio * 100)}%</b>
+              ) : (
+                <b>Nothing planned</b>
+              )}{" "}
+              {hit.day === today
+                ? "today"
+                : formatDay(hit.day, {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                  })}
               {hit.total > 0 && (
                 <span>
                   {" "}
@@ -44,12 +56,18 @@ export function DayBars({ days, today }: { days: Day[]; today: string }) {
             onFocus={() => setActive(d.day)}
             aria-label={`${formatDay(d.day)}: ${Math.round(d.ratio * 100)}%, ${d.done} of ${d.total}`}
           >
-            <i style={{ height: `${Math.max(d.ratio * 100, d.total ? 2 : 0)}%` }} />
+            <i
+              style={{ height: `${Math.max(d.ratio * 100, d.total ? 2 : 0)}%` }}
+            />
           </button>
         ))}
       </div>
       <div className={styles.barAxis} aria-hidden="true">
-        <span>{days[0] ? formatDay(days[0].day, { day: "numeric", month: "short" }) : ""}</span>
+        <span>
+          {days[0]
+            ? formatDay(days[0].day, { day: "numeric", month: "short" })
+            : ""}
+        </span>
         <span>Today</span>
       </div>
     </figure>
