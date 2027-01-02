@@ -899,6 +899,8 @@ function Habits({ habits }: { habits: HabitView[] }) {
                           ", done when you write what you learned"}
                         {h.auto === "ship" &&
                           ", done when you mark something shipped"}
+                        {h.auto === "interview" &&
+                          ", done when you log a problem interview"}
                       </small>
                     </span>
                     <button

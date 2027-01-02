@@ -47,8 +47,8 @@ export function TodayBoard(props: {
   habitCount: string;
   journal: React.ReactNode;
   journalDone: boolean;
-  /** Today's lesson from the learning path, by timetable block id. */
-  lessons?: Record<string, string>;
+  /** What a block is for today (the lesson, tonight's sales job), by timetable block id. */
+  lessons?: Record<string, { text: string; href: string }>;
 }) {
   const { day, today, nowMin, prevDay, nextDay, firstName } = props;
   const [blocks, applyPatch] = useOptimistic(props.blocks, (state, p: Patch) =>
@@ -120,8 +120,8 @@ export function TodayBoard(props: {
             {now && <span className={styles.now}>Now</span>}
           </div>
           {props.lessons?.[b.id] ? (
-            <Link href="/mission#learn" className={styles.lesson}>
-              {props.lessons[b.id]}
+            <Link href={props.lessons[b.id].href} className={styles.lesson}>
+              {props.lessons[b.id].text}
             </Link>
           ) : (
             b.detail && <p className={styles.detail}>{b.detail}</p>
@@ -247,8 +247,11 @@ export function TodayBoard(props: {
                     <small>Now, until {formatTime(nowBlock.endMin)}</small>
                     <b>{nowBlock.title}</b>
                     {props.lessons?.[nowBlock.id] ? (
-                      <Link href="/mission#learn" className={styles.nowLesson}>
-                        {props.lessons[nowBlock.id]}
+                      <Link
+                        href={props.lessons[nowBlock.id].href}
+                        className={styles.nowLesson}
+                      >
+                        {props.lessons[nowBlock.id].text}
                       </Link>
                     ) : (
                       nowBlock.detail && <span>{nowBlock.detail}</span>

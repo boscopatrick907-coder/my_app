@@ -4,6 +4,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   primaryKey,
@@ -222,6 +223,12 @@ export const userPlan = pgTable("user_plan", {
   githubUser: text("github_user").default("").notNull(),
   /** Set once the Mission upgrade (learning path, projects, Learn AI block) has been added. */
   missionSeeded: boolean("mission_seeded").default(false).notNull(),
+  /** Set once the Money upgrade (clients pipeline, offer, startup path) has been added. */
+  businessSeeded: boolean("business_seeded").default(false).notNull(),
+  /** The website offer and the email templates (see src/lib/business.ts). Null = the defaults. */
+  offer: jsonb("offer"),
+  /** The startup one-pager and its numbers (see src/lib/business.ts). Null = empty. */
+  startup: jsonb("startup"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -263,7 +270,9 @@ export const habit = pgTable(
     target: integer("target").default(1).notNull(),
     /** Bitmask of weekdays for daily habits, bit 0 = Monday. */
     days: integer("days").default(127).notNull(),
-    blockId: uuid("block_id").references(() => routineBlock.id, { onDelete: "set null" }),
+    blockId: uuid("block_id").references(() => routineBlock.id, {
+      onDelete: "set null",
+    }),
     auto: text("auto"),
     position: integer("position").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -283,7 +292,10 @@ export const habitCheck = pgTable(
     day: date("day", { mode: "string" }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.habitId, t.day] }), index("habit_check_user_day_idx").on(t.userId, t.day)],
+  (t) => [
+    primaryKey({ columns: [t.habitId, t.day] }),
+    index("habit_check_user_day_idx").on(t.userId, t.day),
+  ],
 );
 
 /** The 3-line evening journal. */
@@ -415,7 +427,9 @@ export const course = pgTable(
     unit: text("unit").default("modules").notNull(),
     total: integer("total").notNull(),
     done: integer("done").default(0).notNull(),
-    blockId: uuid("block_id").references(() => routineBlock.id, { onDelete: "set null" }),
+    blockId: uuid("block_id").references(() => routineBlock.id, {
+      onDelete: "set null",
+    }),
     /** Bitmask of weekdays inside that block, bit 0 = Monday. */
     days: integer("days").default(127).notNull(),
     /** Target window, "YYYY-MM". */
@@ -477,7 +491,10 @@ export const projectShip = pgTable(
     note: text("note").default("").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.projectId, t.day] }), index("project_ship_user_day_idx").on(t.userId, t.day)],
+  (t) => [
+    primaryKey({ columns: [t.projectId, t.day] }),
+    index("project_ship_user_day_idx").on(t.userId, t.day),
+  ],
 );
 
 /** An internship application. status: "applied" | "replied" | "interview" | "offer" | "no". */
@@ -498,6 +515,99 @@ export const application = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [index("application_user_idx").on(t.userId)],
+);
+
+/* ---------- money: clients pipeline and the startup ---------- */
+
+/**
+ * A business you sell a website to. stage: "new" | "contacted" | "replied" | "call" | "proposal" | "won" | "delivered" | "lost".
+ * contact: "ok" | "hold" (wait for their reply, no follow-ups) | "never".
+ */
+export const lead = pgTable(
+  "lead",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    city: text("city").default("").notNull(),
+    country: text("country").default("").notNull(),
+    /** Email address or website. */
+    reach: text("reach").default("").notNull(),
+    stage: text("stage").default("new").notNull(),
+    contact: text("contact").default("ok").notNull(),
+    /** Price agreed or proposed, in euros. */
+    valueEur: integer("value_eur"),
+    monthly: boolean("monthly").default(false).notNull(),
+    contactedOn: date("contacted_on", { mode: "string" }),
+    followUps: integer("follow_ups").default(0).notNull(),
+    nextFollowUp: date("next_follow_up", { mode: "string" }),
+    wonOn: date("won_on", { mode: "string" }),
+    depositOn: date("deposit_on", { mode: "string" }),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [index("lead_user_idx").on(t.userId)],
+);
+
+/** An industry scored for a vertical AI SaaS: six scores from 0 (not scored) to 5, in the order of INDUSTRY_CRITERIA. */
+export const industry = pgTable(
+  "industry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    scores: integer("scores").array().default([0, 0, 0, 0, 0, 0]).notNull(),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("industry_user_idx").on(t.userId)],
+);
+
+/** A problem interview. wouldPay: "yes" | "maybe" | "no". */
+export const interview = pgTable(
+  "interview",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    who: text("who").notNull(),
+    industry: text("industry").default("").notNull(),
+    /** Their biggest time-waster, in a few words; repeated problems are counted. */
+    problem: text("problem").default("").notNull(),
+    tools: text("tools").default("").notNull(),
+    wouldPay: text("would_pay").default("maybe").notNull(),
+    quote: text("quote").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("interview_user_day_idx").on(t.userId, t.day)],
+);
+
+/** A funding programme: accelerator, grant, competition or investor. status: "check" | "preparing" | "sent" | "interview" | "accepted" | "no". */
+export const funding = pgTable(
+  "funding",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind").default("accelerator").notNull(),
+    url: text("url").default("").notNull(),
+    what: text("what").default("").notNull(),
+    deadline: date("deadline", { mode: "string" }),
+    status: text("status").default("check").notNull(),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("funding_user_idx").on(t.userId)],
 );
 
 export type Habit = typeof habit.$inferSelect;

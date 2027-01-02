@@ -9,6 +9,7 @@ import {
   expense,
   habit,
   habitCheck,
+  interview,
   journal,
   learnLog,
   monthPlan,
@@ -21,9 +22,18 @@ import {
 } from "@/db/schema";
 import { addDays, dayIn, monthOf, runsOn, weekStart } from "./dates";
 import { githubPushTimes } from "./github";
+import { seedBusiness } from "./business-seed";
 import { seedMission } from "./mission-seed";
 import { getTz } from "./session";
-import { DEFAULT_CODE, LIFE_AREAS, LIFE_AREA_IDS, SEED_BOOKS, SEED_HABITS, STARTING_FOCUS, WEEKS_TO_LEVEL_UP } from "./plan";
+import {
+  DEFAULT_CODE,
+  LIFE_AREAS,
+  LIFE_AREA_IDS,
+  SEED_BOOKS,
+  SEED_HABITS,
+  STARTING_FOCUS,
+  WEEKS_TO_LEVEL_UP,
+} from "./plan";
 
 /**
  * Gives an account its copy of the life plan the first time it is needed:
@@ -31,9 +41,16 @@ import { DEFAULT_CODE, LIFE_AREAS, LIFE_AREA_IDS, SEED_BOOKS, SEED_HABITS, START
  * the reading list and this month's focus areas. Safe to call on every request.
  */
 export const ensurePlan = cache(async (userId: string, today: string) => {
-  const created = await db.insert(userPlan).values({ userId, code: DEFAULT_CODE }).onConflictDoNothing().returning({ userId: userPlan.userId });
+  const created = await db
+    .insert(userPlan)
+    .values({ userId, code: DEFAULT_CODE })
+    .onConflictDoNothing()
+    .returning({ userId: userPlan.userId });
   if (!created.length) return;
-  const blocks = await db.select({ id: routineBlock.id, title: routineBlock.title }).from(routineBlock).where(eq(routineBlock.userId, userId));
+  const blocks = await db
+    .select({ id: routineBlock.id, title: routineBlock.title })
+    .from(routineBlock)
+    .where(eq(routineBlock.userId, userId));
   const t0 = Date.now();
   await db.transaction(async (tx) => {
     await tx.insert(habit).values(
@@ -44,22 +61,45 @@ export const ensurePlan = cache(async (userId: string, today: string) => {
         cadence: h.cadence ?? "day",
         target: h.target ?? 1,
         days: h.days ?? 127,
-        blockId: h.block ? (blocks.find((b) => b.title === h.block)?.id ?? null) : null,
+        blockId: h.block
+          ? (blocks.find((b) => b.title === h.block)?.id ?? null)
+          : null,
         auto: h.auto ?? null,
         position: i,
         createdAt: new Date(t0 + i),
       })),
     );
-    await tx.insert(areaLevel).values(LIFE_AREA_IDS.map((area) => ({ userId, area, level: 1, sinceWeek: weekStart(today) })));
-    await tx.insert(book).values(SEED_BOOKS.map((b, i) => ({ userId, position: i, ...b })));
-    await tx.insert(monthPlan).values({ userId, month: monthOf(today), focus: STARTING_FOCUS }).onConflictDoNothing();
+    await tx
+      .insert(areaLevel)
+      .values(
+        LIFE_AREA_IDS.map((area) => ({
+          userId,
+          area,
+          level: 1,
+          sinceWeek: weekStart(today),
+        })),
+      );
+    await tx
+      .insert(book)
+      .values(SEED_BOOKS.map((b, i) => ({ userId, position: i, ...b })));
+    await tx
+      .insert(monthPlan)
+      .values({ userId, month: monthOf(today), focus: STARTING_FOCUS })
+      .onConflictDoNothing();
   });
 });
 
-/** The Mission upgrade, added once to accounts made before it existed (and to new ones). */
+/** The Mission and Money upgrades, added once to accounts made before they existed (and to new ones). */
 export const ensureMission = cache(async (userId: string, today: string) => {
-  const [plan] = await db.select({ seeded: userPlan.missionSeeded }).from(userPlan).where(eq(userPlan.userId, userId));
+  const [plan] = await db
+    .select({
+      seeded: userPlan.missionSeeded,
+      business: userPlan.businessSeeded,
+    })
+    .from(userPlan)
+    .where(eq(userPlan.userId, userId));
   if (plan && !plan.seeded) await seedMission(userId, today);
+  if (plan && !plan.business) await seedBusiness(userId);
 });
 
 /* ---------- habits ---------- */
@@ -67,48 +107,113 @@ export const ensureMission = cache(async (userId: string, today: string) => {
 type DoneIndex = (h: Habit, day: string) => boolean;
 
 /** Everything needed to tell whether a habit was done on any day in [from, to]. */
-async function doneIndex(userId: string, habits: Habit[], from: string, to: string): Promise<DoneIndex> {
-  const blockIds = [...new Set(habits.map((h) => h.blockId).filter((b): b is string => !!b))];
+async function doneIndex(
+  userId: string,
+  habits: Habit[],
+  from: string,
+  to: string,
+): Promise<DoneIndex> {
+  const blockIds = [
+    ...new Set(habits.map((h) => h.blockId).filter((b): b is string => !!b)),
+  ];
   const wants = (a: string) => habits.some((h) => h.auto === a);
-  const [checks, ticks, journals, spends, lines, ships, pushes] = await Promise.all([
-    db
-      .select({ habitId: habitCheck.habitId, day: habitCheck.day })
-      .from(habitCheck)
-      .where(and(eq(habitCheck.userId, userId), gte(habitCheck.day, from), lte(habitCheck.day, to))),
-    blockIds.length
-      ? db
-          .select({ blockId: checkin.blockId, day: checkin.day })
-          .from(checkin)
-          .where(and(eq(checkin.userId, userId), inArray(checkin.blockId, blockIds), gte(checkin.day, from), lte(checkin.day, to)))
-      : [],
-    db
-      .select({ day: journal.day, a: journal.wentWell, b: journal.improve, c: journal.topTask })
-      .from(journal)
-      .where(and(eq(journal.userId, userId), gte(journal.day, from), lte(journal.day, to))),
-    db
-      .select({ day: expense.day })
-      .from(expense)
-      .where(and(eq(expense.userId, userId), gte(expense.day, from), lte(expense.day, to))),
-    wants("learnlog")
-      ? db
-          .select({ day: learnLog.day })
-          .from(learnLog)
-          .where(and(eq(learnLog.userId, userId), gte(learnLog.day, from), lte(learnLog.day, to)))
-      : [],
-    wants("ship")
-      ? db
-          .select({ day: projectShip.day })
-          .from(projectShip)
-          .where(and(eq(projectShip.userId, userId), gte(projectShip.day, from), lte(projectShip.day, to)))
-      : [],
-    wants("github") ? pushDays(userId) : new Set<string>(),
-  ]);
+  const [checks, ticks, journals, spends, lines, ships, pushes, talks] =
+    await Promise.all([
+      db
+        .select({ habitId: habitCheck.habitId, day: habitCheck.day })
+        .from(habitCheck)
+        .where(
+          and(
+            eq(habitCheck.userId, userId),
+            gte(habitCheck.day, from),
+            lte(habitCheck.day, to),
+          ),
+        ),
+      blockIds.length
+        ? db
+            .select({ blockId: checkin.blockId, day: checkin.day })
+            .from(checkin)
+            .where(
+              and(
+                eq(checkin.userId, userId),
+                inArray(checkin.blockId, blockIds),
+                gte(checkin.day, from),
+                lte(checkin.day, to),
+              ),
+            )
+        : [],
+      db
+        .select({
+          day: journal.day,
+          a: journal.wentWell,
+          b: journal.improve,
+          c: journal.topTask,
+        })
+        .from(journal)
+        .where(
+          and(
+            eq(journal.userId, userId),
+            gte(journal.day, from),
+            lte(journal.day, to),
+          ),
+        ),
+      db
+        .select({ day: expense.day })
+        .from(expense)
+        .where(
+          and(
+            eq(expense.userId, userId),
+            gte(expense.day, from),
+            lte(expense.day, to),
+          ),
+        ),
+      wants("learnlog")
+        ? db
+            .select({ day: learnLog.day })
+            .from(learnLog)
+            .where(
+              and(
+                eq(learnLog.userId, userId),
+                gte(learnLog.day, from),
+                lte(learnLog.day, to),
+              ),
+            )
+        : [],
+      wants("ship")
+        ? db
+            .select({ day: projectShip.day })
+            .from(projectShip)
+            .where(
+              and(
+                eq(projectShip.userId, userId),
+                gte(projectShip.day, from),
+                lte(projectShip.day, to),
+              ),
+            )
+        : [],
+      wants("github") ? pushDays(userId) : new Set<string>(),
+      wants("interview")
+        ? db
+            .select({ day: interview.day })
+            .from(interview)
+            .where(
+              and(
+                eq(interview.userId, userId),
+                gte(interview.day, from),
+                lte(interview.day, to),
+              ),
+            )
+        : [],
+    ]);
   const checked = new Set(checks.map((c) => `${c.habitId}|${c.day}`));
   const ticked = new Set(ticks.map((t) => `${t.blockId}|${t.day}`));
-  const journaled = new Set(journals.filter((j) => j.a || j.b || j.c).map((j) => j.day));
+  const journaled = new Set(
+    journals.filter((j) => j.a || j.b || j.c).map((j) => j.day),
+  );
   const logged = new Set(spends.map((s) => s.day));
   const learned = new Set(lines.map((l) => l.day));
   const shipped = new Set(ships.map((l) => l.day));
+  const talked = new Set(talks.map((l) => l.day));
   return (h, day) =>
     checked.has(`${h.id}|${day}`) ||
     (!!h.blockId && ticked.has(`${h.blockId}|${day}`)) ||
@@ -116,12 +221,19 @@ async function doneIndex(userId: string, habits: Habit[], from: string, to: stri
     (h.auto === "expense" && logged.has(day)) ||
     (h.auto === "learnlog" && learned.has(day)) ||
     (h.auto === "ship" && shipped.has(day)) ||
-    (h.auto === "github" && pushes.has(day));
+    (h.auto === "github" && pushes.has(day)) ||
+    (h.auto === "interview" && talked.has(day));
 }
 
 /** Days (in the viewer's time zone) with a public push to GitHub; empty when no username is set or GitHub can't be reached. */
 async function pushDays(userId: string): Promise<Set<string>> {
-  const [[plan], tz] = await Promise.all([db.select({ login: userPlan.githubUser }).from(userPlan).where(eq(userPlan.userId, userId)), getTz()]);
+  const [[plan], tz] = await Promise.all([
+    db
+      .select({ login: userPlan.githubUser })
+      .from(userPlan)
+      .where(eq(userPlan.userId, userId)),
+    getTz(),
+  ]);
   if (!plan?.login) return new Set();
   const times = await githubPushTimes(plan.login);
   return new Set((times ?? []).map((t) => dayIn(tz, t)));
@@ -147,13 +259,23 @@ const firstDay = (h: Habit, planStart: string) => {
   return d > planStart ? d : planStart;
 };
 
-export async function getHabitsForDay(userId: string, day: string, planStart: string) {
-  const habits = await db.select().from(habit).where(eq(habit.userId, userId)).orderBy(asc(habit.position), asc(habit.createdAt));
+export async function getHabitsForDay(
+  userId: string,
+  day: string,
+  planStart: string,
+) {
+  const habits = await db
+    .select()
+    .from(habit)
+    .where(eq(habit.userId, userId))
+    .orderBy(asc(habit.position), asc(habit.createdAt));
   const blockTitles = new Map(
-    (await db.select({ id: routineBlock.id, title: routineBlock.title }).from(routineBlock).where(eq(routineBlock.userId, userId))).map((b) => [
-      b.id,
-      b.title,
-    ]),
+    (
+      await db
+        .select({ id: routineBlock.id, title: routineBlock.title })
+        .from(routineBlock)
+        .where(eq(routineBlock.userId, userId))
+    ).map((b) => [b.id, b.title]),
   );
   const ws = weekStart(day);
   const from = addDays(day, -14) < ws ? addDays(day, -14) : ws;
@@ -171,7 +293,11 @@ export async function getHabitsForDay(userId: string, day: string, planStart: st
     if (!runsOn(h.days, day)) continue;
     // "Never miss twice": look at the two previous days this habit was due.
     const prev: boolean[] = [];
-    for (let d = addDays(day, -1); prev.length < 2 && d >= start && d >= from; d = addDays(d, -1)) {
+    for (
+      let d = addDays(day, -1);
+      prev.length < 2 && d >= start && d >= from;
+      d = addDays(d, -1)
+    ) {
       if (runsOn(h.days, d)) prev.push(isDone(h, d));
     }
     const missed = prev[0] === false ? (prev[1] === false ? 2 : 1) : 0;
@@ -179,7 +305,12 @@ export async function getHabitsForDay(userId: string, day: string, planStart: st
   }
   return out;
 
-  function base(h: Habit, done: boolean, weekCount: number, missed: 0 | 1 | 2): HabitToday {
+  function base(
+    h: Habit,
+    done: boolean,
+    weekCount: number,
+    missed: 0 | 1 | 2,
+  ): HabitToday {
     return {
       id: h.id,
       area: h.area,
@@ -196,8 +327,18 @@ export async function getHabitsForDay(userId: string, day: string, planStart: st
 }
 
 /** Share of daily minimums done per area, from `from` to `to`. */
-export async function minimumsByArea(userId: string, from: string, to: string, planStart: string) {
-  const habits = (await db.select().from(habit).where(and(eq(habit.userId, userId), eq(habit.cadence, "day")))).filter(Boolean);
+export async function minimumsByArea(
+  userId: string,
+  from: string,
+  to: string,
+  planStart: string,
+) {
+  const habits = (
+    await db
+      .select()
+      .from(habit)
+      .where(and(eq(habit.userId, userId), eq(habit.cadence, "day")))
+  ).filter(Boolean);
   const isDone = await doneIndex(userId, habits, from, to);
   const res = new Map<string, { done: number; due: number }>();
   for (const h of habits) {
@@ -223,7 +364,9 @@ export async function getPlanBasics(userId: string, today: string) {
     db
       .select()
       .from(monthPlan)
-      .where(and(eq(monthPlan.userId, userId), lte(monthPlan.month, monthOf(today))))
+      .where(
+        and(eq(monthPlan.userId, userId), lte(monthPlan.month, monthOf(today))),
+      )
       .orderBy(desc(monthPlan.month))
       .limit(1),
   ]);
@@ -236,8 +379,13 @@ export async function getPlanBasics(userId: string, today: string) {
 }
 
 export async function getJournal(userId: string, day: string) {
-  const [j] = await db.select().from(journal).where(and(eq(journal.userId, userId), eq(journal.day, day)));
-  return j ? { wentWell: j.wentWell, improve: j.improve, topTask: j.topTask } : null;
+  const [j] = await db
+    .select()
+    .from(journal)
+    .where(and(eq(journal.userId, userId), eq(journal.day, day)));
+  return j
+    ? { wentWell: j.wentWell, improve: j.improve, topTask: j.topTask }
+    : null;
 }
 
 /* ---------- levels and reviews ---------- */
@@ -258,14 +406,22 @@ export type AreaStatus = {
   prevScore: number | null;
 };
 
-export async function getAreaStatus(userId: string, today: string): Promise<AreaStatus[]> {
+export async function getAreaStatus(
+  userId: string,
+  today: string,
+): Promise<AreaStatus[]> {
   const thisWeek = weekStart(today);
   const [levels, scores] = await Promise.all([
     db.select().from(areaLevel).where(eq(areaLevel.userId, userId)),
     db
       .select()
       .from(weekScore)
-      .where(and(eq(weekScore.userId, userId), gte(weekScore.week, addDays(thisWeek, -7 * 26))))
+      .where(
+        and(
+          eq(weekScore.userId, userId),
+          gte(weekScore.week, addDays(thisWeek, -7 * 26)),
+        ),
+      )
       .orderBy(desc(weekScore.week)),
   ]);
   return LIFE_AREAS.map((a) => {
@@ -302,13 +458,32 @@ export async function getAreaStatus(userId: string, today: string): Promise<Area
 
 export async function getWeekReview(userId: string, week: string) {
   const [scores, prev, [plan]] = await Promise.all([
-    db.select().from(weekScore).where(and(eq(weekScore.userId, userId), eq(weekScore.week, week))),
-    db.select().from(weekScore).where(and(eq(weekScore.userId, userId), eq(weekScore.week, addDays(week, -7)))),
-    db.select().from(weekPlan).where(and(eq(weekPlan.userId, userId), eq(weekPlan.week, week))),
+    db
+      .select()
+      .from(weekScore)
+      .where(and(eq(weekScore.userId, userId), eq(weekScore.week, week))),
+    db
+      .select()
+      .from(weekScore)
+      .where(
+        and(
+          eq(weekScore.userId, userId),
+          eq(weekScore.week, addDays(week, -7)),
+        ),
+      ),
+    db
+      .select()
+      .from(weekPlan)
+      .where(and(eq(weekPlan.userId, userId), eq(weekPlan.week, week))),
   ]);
   return {
-    scores: Object.fromEntries(scores.map((s) => [s.area, { score: s.score, met: s.met }])) as Record<string, { score: number; met: boolean }>,
-    prev: Object.fromEntries(prev.map((s) => [s.area, s.score])) as Record<string, number>,
+    scores: Object.fromEntries(
+      scores.map((s) => [s.area, { score: s.score, met: s.met }]),
+    ) as Record<string, { score: number; met: boolean }>,
+    prev: Object.fromEntries(prev.map((s) => [s.area, s.score])) as Record<
+      string,
+      number
+    >,
     extraArea: plan?.extraArea ?? null,
     extraAction: plan?.extraAction ?? "",
     plan: plan?.plan ?? "",
@@ -317,14 +492,21 @@ export async function getWeekReview(userId: string, week: string) {
 }
 
 export async function getWeekPlan(userId: string, week: string) {
-  const [p] = await db.select().from(weekPlan).where(and(eq(weekPlan.userId, userId), eq(weekPlan.week, week)));
+  const [p] = await db
+    .select()
+    .from(weekPlan)
+    .where(and(eq(weekPlan.userId, userId), eq(weekPlan.week, week)));
   return p ?? null;
 }
 
 /** Average area score per reviewed week, oldest first. */
 export async function getScoreHistory(userId: string, since: string) {
   const rows = await db
-    .select({ week: weekScore.week, area: weekScore.area, score: weekScore.score })
+    .select({
+      week: weekScore.week,
+      area: weekScore.area,
+      score: weekScore.score,
+    })
     .from(weekScore)
     .where(and(eq(weekScore.userId, userId), gte(weekScore.week, since)))
     .orderBy(asc(weekScore.week));
@@ -332,7 +514,10 @@ export async function getScoreHistory(userId: string, since: string) {
 }
 
 export async function getMonthPlan(userId: string, month: string) {
-  const [m] = await db.select().from(monthPlan).where(and(eq(monthPlan.userId, userId), eq(monthPlan.month, month)));
+  const [m] = await db
+    .select()
+    .from(monthPlan)
+    .where(and(eq(monthPlan.userId, userId), eq(monthPlan.month, month)));
   return m ?? null;
 }
 
@@ -342,26 +527,53 @@ export async function getMoney(userId: string, month: string) {
   const rows = await db
     .select()
     .from(expense)
-    .where(and(eq(expense.userId, userId), gte(expense.day, `${month}-01`), lte(expense.day, `${month}-31`)))
+    .where(
+      and(
+        eq(expense.userId, userId),
+        gte(expense.day, `${month}-01`),
+        lte(expense.day, `${month}-31`),
+      ),
+    )
     .orderBy(desc(expense.day), desc(expense.createdAt));
-  const sum = (k: string) => rows.filter((r) => r.kind === k).reduce((a, r) => a + r.amount, 0);
-  return { rows, spent: sum("spent"), received: sum("received"), saved: sum("saved") };
+  const sum = (k: string) =>
+    rows.filter((r) => r.kind === k).reduce((a, r) => a + r.amount, 0);
+  return {
+    rows,
+    spent: sum("spent"),
+    received: sum("received"),
+    saved: sum("saved"),
+  };
 }
 
 /* ---------- books ---------- */
 
 export async function getBooks(userId: string) {
-  return db.select().from(book).where(eq(book.userId, userId)).orderBy(asc(book.position), asc(book.createdAt));
+  return db
+    .select()
+    .from(book)
+    .where(eq(book.userId, userId))
+    .orderBy(asc(book.position), asc(book.createdAt));
 }
 
 export async function countBooksDone(userId: string, sinceDay: string) {
   const rows = await db
     .select({ id: book.id })
     .from(book)
-    .where(and(eq(book.userId, userId), eq(book.status, "done"), gte(book.doneOn, sinceDay), ne(book.title, "")));
+    .where(
+      and(
+        eq(book.userId, userId),
+        eq(book.status, "done"),
+        gte(book.doneOn, sinceDay),
+        ne(book.title, ""),
+      ),
+    );
   return rows.length;
 }
 
 export async function getHabitList(userId: string) {
-  return db.select().from(habit).where(eq(habit.userId, userId)).orderBy(asc(habit.position), asc(habit.createdAt));
+  return db
+    .select()
+    .from(habit)
+    .where(eq(habit.userId, userId))
+    .orderBy(asc(habit.position), asc(habit.createdAt));
 }

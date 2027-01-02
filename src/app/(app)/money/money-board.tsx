@@ -9,12 +9,22 @@ import { useSubmit } from "@/lib/use-submit";
 import styles from "./money.module.css";
 
 type Kind = "spent" | "received" | "saved";
-type Row = { id: string; day: string; amount: number; note: string; kind: Kind };
+type Row = {
+  id: string;
+  day: string;
+  amount: number;
+  note: string;
+  kind: Kind;
+};
 
 const fcfa = (n: number) => `${n.toLocaleString("en-GB")} FCFA`;
 const KINDS: { id: Kind; label: string; hint: string }[] = [
   { id: "spent", label: "Spent", hint: "Food, transport, data…" },
-  { id: "received", label: "Received", hint: "Pocket money, a client, a gift…" },
+  {
+    id: "received",
+    label: "Received",
+    hint: "Pocket money, a client, a gift…",
+  },
   { id: "saved", label: "Saved", hint: "Put aside, out of reach" },
 ];
 
@@ -32,23 +42,34 @@ export function MoneyBoard(props: {
   daysLogged: number;
   rows: Row[];
 }) {
-  const rate = props.received > 0 ? Math.round((props.saved / props.received) * 100) : null;
+  const rate =
+    props.received > 0
+      ? Math.round((props.saved / props.received) * 100)
+      : null;
   const days = [...new Set(props.rows.map((r) => r.day))];
   const del = useSubmit();
   return (
     <>
-      <header className={styles.head}>
-        <div>
-          <h1 className="display">Money</h1>
-          <p>Note every franc. Save 10% of everything first. Cut one expense a week.</p>
-        </div>
+      <header className={styles.subHead}>
+        <p>
+          Note every franc. Save 10% of everything first. Cut one expense a
+          week.
+        </p>
         <nav className={styles.monthNav} aria-label="Month">
-          <Link href={`/money?m=${props.prevMonth}`} className="icon-btn" aria-label="Previous month">
+          <Link
+            href={`/money?m=${props.prevMonth}#expenses`}
+            className="icon-btn"
+            aria-label="Previous month"
+          >
             <IconChevron dir="left" />
           </Link>
           <b>{props.monthLabel}</b>
           {props.nextMonth ? (
-            <Link href={`/money?m=${props.nextMonth}`} className="icon-btn" aria-label="Next month">
+            <Link
+              href={`/money?m=${props.nextMonth}#expenses`}
+              className="icon-btn"
+              aria-label="Next month"
+            >
               <IconChevron />
             </Link>
           ) : (
@@ -60,9 +81,16 @@ export function MoneyBoard(props: {
       </header>
 
       <div className={styles.top}>
-        <AddForm today={props.today} month={props.month} isCurrent={props.isCurrent} />
+        <AddForm
+          today={props.today}
+          month={props.month}
+          isCurrent={props.isCurrent}
+        />
 
-        <section className={styles.summary} aria-label={`${props.monthLabel} totals`}>
+        <section
+          className={styles.summary}
+          aria-label={`${props.monthLabel} totals`}
+        >
           <dl className={styles.kpis}>
             <div>
               <dt>Received</dt>
@@ -90,14 +118,19 @@ export function MoneyBoard(props: {
               <dd className="num">
                 {rate === null ? "–" : `${rate}%`}
                 <small data-ok={rate !== null && rate >= 10 ? "" : undefined}>
-                  {rate === null ? "Log money you receive" : rate >= 10 ? "Target of 10% reached" : "Target 10%"}
+                  {rate === null
+                    ? "Log money you receive"
+                    : rate >= 10
+                      ? "Target of 10% reached"
+                      : "Target 10%"}
                 </small>
               </dd>
             </div>
           </dl>
           <Budget budget={props.budget} spent={props.spent} />
           <p className={styles.logged}>
-            Expenses noted on <b className="num">{props.daysLogged}</b> day{props.daysLogged === 1 ? "" : "s"} this month. Days with nothing
+            Expenses noted on <b className="num">{props.daysLogged}</b> day
+            {props.daysLogged === 1 ? "" : "s"} this month. Days with nothing
             spent count when you tick &ldquo;I spent nothing&rdquo; on Today.
           </p>
         </section>
@@ -113,13 +146,21 @@ export function MoneyBoard(props: {
         {days.length ? (
           days.map((d) => (
             <div key={d} className={styles.day}>
-              <h3>{formatDay(d, { weekday: "long", day: "numeric", month: "long" })}</h3>
+              <h3>
+                {formatDay(d, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </h3>
               <ul>
                 {props.rows
                   .filter((r) => r.day === d)
                   .map((r) => (
                     <li key={r.id} data-kind={r.kind}>
-                      <span className={styles.kindTag}>{KINDS.find((k) => k.id === r.kind)!.label}</span>
+                      <span className={styles.kindTag}>
+                        {KINDS.find((k) => k.id === r.kind)!.label}
+                      </span>
                       <span className={styles.note}>{r.note || "No note"}</span>
                       <b className="num">
                         {r.kind === "spent" ? "−" : "+"}
@@ -139,14 +180,25 @@ export function MoneyBoard(props: {
             </div>
           ))
         ) : (
-          <p className={styles.empty}>Nothing noted for {props.monthLabel} yet. Add your first expense above, even 100 FCFA of bread.</p>
+          <p className={styles.empty}>
+            Nothing noted for {props.monthLabel} yet. Add your first expense
+            above, even 100 FCFA of bread.
+          </p>
         )}
       </section>
     </>
   );
 }
 
-function AddForm({ today, month, isCurrent }: { today: string; month: string; isCurrent: boolean }) {
+function AddForm({
+  today,
+  month,
+  isCurrent,
+}: {
+  today: string;
+  month: string;
+  isCurrent: boolean;
+}) {
   const [kind, setKind] = useState<Kind>("spent");
   const [key, setKey] = useState(0);
   const { pending, error, submit } = useSubmit(() => setKey((k) => k + 1));
@@ -159,13 +211,26 @@ function AddForm({ today, month, isCurrent }: { today: string; month: string; is
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const amount = Number(String(f.get("amount")).replace(/[\s,.]/g, ""));
-        submit(() => addExpense({ kind, amount, note: String(f.get("note")), day: String(f.get("day")) }));
+        submit(() =>
+          addExpense({
+            kind,
+            amount,
+            note: String(f.get("note")),
+            day: String(f.get("day")),
+          }),
+        );
       }}
     >
       <h2>Add money in or out</h2>
       <div className={styles.seg} role="radiogroup" aria-label="Type">
         {KINDS.map((k) => (
-          <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} onClick={() => setKind(k.id)}>
+          <button
+            key={k.id}
+            type="button"
+            role="radio"
+            aria-checked={kind === k.id}
+            onClick={() => setKind(k.id)}
+          >
             {k.label}
           </button>
         ))}
@@ -174,18 +239,38 @@ function AddForm({ today, month, isCurrent }: { today: string; month: string; is
         <label className="field">
           Amount
           <span className={styles.amount}>
-            <input className="input" name="amount" inputMode="numeric" pattern="[0-9 ,.]*" required placeholder="500" autoComplete="off" />
+            <input
+              className="input"
+              name="amount"
+              inputMode="numeric"
+              pattern="[0-9 ,.]*"
+              required
+              placeholder="500"
+              autoComplete="off"
+            />
             <span aria-hidden="true">FCFA</span>
           </span>
         </label>
         <label className="field">
           Day
-          <input className="input" type="date" name="day" defaultValue={defaultDay} max={today} required />
+          <input
+            className="input"
+            type="date"
+            name="day"
+            defaultValue={defaultDay}
+            max={today}
+            required
+          />
         </label>
       </div>
       <label className="field">
         Note
-        <input className="input" name="note" maxLength={120} placeholder={KINDS.find((k) => k.id === kind)!.hint} />
+        <input
+          className="input"
+          name="note"
+          maxLength={120}
+          placeholder={KINDS.find((k) => k.id === kind)!.hint}
+        />
       </label>
       {error && (
         <p className="error" role="alert">
@@ -193,7 +278,9 @@ function AddForm({ today, month, isCurrent }: { today: string; month: string; is
         </p>
       )}
       <button type="submit" className="btn btn-primary" disabled={pending}>
-        {pending ? "Adding…" : `Add ${kind === "spent" ? "expense" : kind === "received" ? "money received" : "savings"}`}
+        {pending
+          ? "Adding…"
+          : `Add ${kind === "spent" ? "expense" : kind === "received" ? "money received" : "savings"}`}
       </button>
     </form>
   );
@@ -208,14 +295,24 @@ function Budget({ budget, spent }: { budget: number | null; spent: number }) {
         className={styles.budgetForm}
         onSubmit={(e) => {
           e.preventDefault();
-          const v = String(new FormData(e.currentTarget).get("budget")).replace(/[\s,.]/g, "");
+          const v = String(new FormData(e.currentTarget).get("budget")).replace(
+            /[\s,.]/g,
+            "",
+          );
           submit(() => setBudget(v ? Number(v) : null));
         }}
       >
         <label className="field">
           Monthly spending budget
           <span className={styles.amount}>
-            <input className="input" name="budget" inputMode="numeric" defaultValue={budget ?? ""} placeholder="30000" autoComplete="off" />
+            <input
+              className="input"
+              name="budget"
+              inputMode="numeric"
+              defaultValue={budget ?? ""}
+              placeholder="30000"
+              autoComplete="off"
+            />
             <span aria-hidden="true">FCFA</span>
           </span>
         </label>
@@ -238,7 +335,11 @@ function Budget({ budget, spent }: { budget: number | null; spent: number }) {
         <span>
           Budget <b className="num">{fcfa(budget)}</b>
         </span>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => setEditing(true)}
+        >
           Change
         </button>
       </div>
@@ -254,7 +355,9 @@ function Budget({ budget, spent }: { budget: number | null; spent: number }) {
         <i style={{ width: `${pct}%` }} />
       </div>
       <p className={styles.budgetText} data-over={over || undefined}>
-        {over ? `Over budget by ${fcfa(spent - budget)}` : `${fcfa(budget - spent)} left (${pct}% used)`}
+        {over
+          ? `Over budget by ${fcfa(spent - budget)}`
+          : `${fcfa(budget - spent)} left (${pct}% used)`}
       </p>
     </div>
   );

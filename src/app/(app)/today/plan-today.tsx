@@ -240,7 +240,7 @@ export function Minimums({
           >
             {h.auto === "expense" && !h.done && (
               <span className={styles.inlineActions}>
-                <Link href="/money" className={styles.miniLink}>
+                <Link href="/money#expenses" className={styles.miniLink}>
                   Log an expense
                 </Link>
                 <button
@@ -259,7 +259,9 @@ export function Minimums({
             )}
             {h.auto === "learnlog" &&
               (learnLine ? (
-                <span className={styles.learned}>&ldquo;{learnLine}&rdquo;</span>
+                <span className={styles.learned}>
+                  &ldquo;{learnLine}&rdquo;
+                </span>
               ) : (
                 <span className={styles.lineBox}>
                   <LineForm day={day} value="" />

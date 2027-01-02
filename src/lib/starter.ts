@@ -32,7 +32,7 @@ export const STARTER_ROUTINE: BlockSeed[] = [
   { title: "Classes", detail: "Then travel home", area: "study", startMin: t(14), endMin: t(17, 30), days: ALL_WEEKDAYS },
   { title: "Dinner and rest", detail: "Eat, family", area: "life", startMin: t(18), endMin: t(18, 30), days: ALL_WEEKDAYS, tracked: false },
   { title: "AI project", detail: "Build a real project, phone away", area: "ai", startMin: t(18, 30), endMin: t(20), days: ALL_WEEKDAYS, focus: true },
-  { title: "Business", detail: "Follow-ups and new emails, scheduled for 08:00 Europe time", area: "biz", startMin: t(20), endMin: t(21), days: ALL_WEEKDAYS },
+  { title: "Business", detail: "New emails Mon, Wed, Fri; follow-ups and interviews Tue, Thu", area: "biz", startMin: t(20), endMin: t(21), days: ALL_WEEKDAYS, unit: "emails", target: 8 },
   { title: "Daily review", detail: "Tick the day, write tomorrow's 3 priorities", area: "life", startMin: t(21), endMin: t(21, 30), days: ALL_WEEKDAYS },
   { title: "Screens off", detail: "Prepare bag and clothes for tomorrow", area: "body", startMin: t(21, 30), endMin: t(22), days: ALL_WEEKDAYS },
   { title: "In bed by 22:00", detail: "", area: "body", startMin: t(22), endMin: t(22, 15), days: EVERY_DAY },

@@ -4,10 +4,25 @@
  */
 
 export const LEVELS = [
-  { n: 1, name: "Foundation", when: "Weeks 1–4", means: "Small daily minimums, done most days" },
-  { n: 2, name: "Consistent", when: "Months 2–3", means: "Habits done without thinking" },
+  {
+    n: 1,
+    name: "Foundation",
+    when: "Weeks 1–4",
+    means: "Small daily minimums, done most days",
+  },
+  {
+    n: 2,
+    name: "Consistent",
+    when: "Months 2–3",
+    means: "Habits done without thinking",
+  },
   { n: 3, name: "Strong", when: "Months 4–6", means: "Real, visible results" },
-  { n: 4, name: "Mastery", when: "Months 6–12", means: "You can teach it to someone else" },
+  {
+    n: 4,
+    name: "Mastery",
+    when: "Months 6–12",
+    means: "You can teach it to someone else",
+  },
 ] as const;
 
 /** Weeks in a row a level's criteria must be met before moving up. */
@@ -57,13 +72,13 @@ export const LIFE_AREAS = [
   {
     id: "money",
     name: "Money",
-    identity: "I know where every franc goes and my skills pay me.",
-    why: "Track every franc, save part of everything, earn with your skills.",
+    identity: "I sell what I build, and my income doesn't depend on my hours.",
+    why: "Sell websites now, turn what clients tell you into a startup, and keep every franc in view.",
     levels: [
-      "Every expense noted for 4 weeks; a simple monthly budget",
-      "Save 10% of everything; first FCFA earned from a skill",
-      "A paying client a month; one month of expenses saved",
-      "Steady side income; save 20%; I reinvest in tools and learning",
+      "120 businesses contacted; 1 client signed with a deposit; every expense noted",
+      "3 clients; a fixed package and a monthly plan; 10% saved; the startup's industry chosen",
+      "6 clients, 3 paying monthly; 20 problem interviews; a startup pilot used by 1 business",
+      "Monthly income covers my expenses; a paying startup customer; a funding application sent",
     ],
   },
   {
@@ -151,47 +166,117 @@ type SeedHabit = {
 /**
  * Habits that tick themselves: journal (a journal entry that day), expense (an
  * expense noted), code (handled on Today), github (a public push that day),
- * learnlog (a "what I learned" line), ship (something shipped for a project).
+ * learnlog (a "what I learned" line), ship (something shipped for a project),
+ * interview (a problem interview logged).
  */
-export type HabitAuto = "journal" | "expense" | "code" | "github" | "learnlog" | "ship";
+export type HabitAuto =
+  | "journal"
+  | "expense"
+  | "code"
+  | "github"
+  | "learnlog"
+  | "ship"
+  | "interview";
 
 const MON_FRI = 0b0011111;
 
 export const SEED_HABITS: SeedHabit[] = [
-  { area: "body", title: "In bed and up at my fixed times", block: "In bed by 22:00" },
+  {
+    area: "body",
+    title: "In bed and up at my fixed times",
+    block: "In bed by 22:00",
+  },
   { area: "body", title: "20 min workout or brisk walk" },
   { area: "body", title: "About 2 litres of water, simple food" },
   { area: "body", title: "Clean clothes, groomed, standing tall" },
   { area: "body", title: "Workout: 3 rounds", cadence: "week", target: 3 },
 
-  { area: "mind", title: "2 study blocks of 25 min, phone in another room", block: "Study", days: MON_FRI },
+  {
+    area: "mind",
+    title: "2 study blocks of 25 min, phone in another room",
+    block: "Study",
+    days: MON_FRI,
+  },
   { area: "mind", title: "Review today's notes (10 min)", days: MON_FRI },
   { area: "mind", title: "Read 10 pages", block: "Read" },
   { area: "mind", title: "Past questions for each course", cadence: "week" },
-  { area: "mind", title: "Ask one question about something I don't understand", cadence: "week" },
+  {
+    area: "mind",
+    title: "Ask one question about something I don't understand",
+    cadence: "week",
+  },
 
-  { area: "mission", title: "Today's lesson (Learn AI block)", block: "Learn AI", days: MON_FRI },
-  { area: "mission", title: "60 min building a real project", block: "AI project" },
+  {
+    area: "mission",
+    title: "Today's lesson (Learn AI block)",
+    block: "Learn AI",
+    days: MON_FRI,
+  },
+  {
+    area: "mission",
+    title: "60 min building a real project",
+    block: "AI project",
+  },
   { area: "mission", title: "Push my work to GitHub", auto: "github" },
-  { area: "mission", title: "One line: what I learned today", auto: "learnlog" },
-  { area: "mission", title: "Ship one visible thing: a demo, a feature, a video", cadence: "week", auto: "ship" },
+  {
+    area: "mission",
+    title: "One line: what I learned today",
+    auto: "learnlog",
+  },
+  {
+    area: "mission",
+    title: "Ship one visible thing: a demo, a feature, a video",
+    cadence: "week",
+    auto: "ship",
+  },
 
+  {
+    area: "money",
+    title: "Business block: new emails and follow-ups",
+    block: "Business",
+    days: MON_FRI,
+  },
   { area: "money", title: "Note every expense", auto: "expense" },
-  { area: "money", title: "Review where my money went, cut one expense", cadence: "week" },
+  { area: "money", title: "Book one sales call", cadence: "week" },
+  {
+    area: "money",
+    title: "Problem interviews for the startup",
+    cadence: "week",
+    target: 2,
+    auto: "interview",
+  },
+  {
+    area: "money",
+    title: "Review where my money went, cut one expense",
+    cadence: "week",
+  },
 
   { area: "emotions", title: "Journal 3 lines tonight", auto: "journal" },
-  { area: "emotions", title: "Brave actions: speak up, start a conversation, say no", cadence: "week", target: 3 },
+  {
+    area: "emotions",
+    title: "Brave actions: speak up, start a conversation, say no",
+    cadence: "week",
+    target: 3,
+  },
 
   { area: "people", title: "One real conversation with someone new" },
   { area: "people", title: "Message or call family or a good friend" },
-  { area: "people", title: "Time with family: help at home, eat together", cadence: "week" },
+  {
+    area: "people",
+    title: "Time with family: help at home, eat together",
+    cadence: "week",
+  },
 
   { area: "spirit", title: "5 min of prayer, reflection or quiet thinking" },
   { area: "spirit", title: "Reread my code", auto: "code" },
   { area: "spirit", title: "One act of service", cadence: "week" },
 
   { area: "rest", title: "Make my bed, clean my space for 5 min" },
-  { area: "rest", title: "Phone away 30 min before sleep", block: "Screens off" },
+  {
+    area: "rest",
+    title: "Phone away 30 min before sleep",
+    block: "Screens off",
+  },
   { area: "rest", title: "Half a day of real rest", cadence: "week" },
   { area: "rest", title: "A hobby session, guilt-free", cadence: "week" },
   { area: "rest", title: "Sort my clothes for the week", cadence: "week" },
@@ -205,29 +290,129 @@ export const READING_KINDS: { id: ReadingKind; label: string }[] = [
   { id: "talk", label: "Talk" },
 ];
 
-type SeedReading = { title: string; author: string; area: LifeAreaId; note: string; kind?: ReadingKind; url?: string };
+type SeedReading = {
+  title: string;
+  author: string;
+  area: LifeAreaId;
+  note: string;
+  kind?: ReadingKind;
+  url?: string;
+};
 
 export const SEED_BOOKS: SeedReading[] = [
-  { title: "The Way of the Superior Man", author: "David Deida", area: "emotions", note: "You own it" },
+  {
+    title: "The Way of the Superior Man",
+    author: "David Deida",
+    area: "emotions",
+    note: "You own it",
+  },
   { title: "Atomic Habits", author: "James Clear", area: "rest", note: "" },
   { title: "Models", author: "Mark Manson", area: "people", note: "" },
-  { title: "Make It Stick", author: "Brown, Roediger, McDaniel", area: "mind", note: "" },
-  { title: "Automate the Boring Stuff with Python", author: "Al Sweigart", area: "mission", note: "Free online" },
-  { title: "No More Mr. Nice Guy", author: "Robert Glover", area: "emotions", note: "" },
+  {
+    title: "Make It Stick",
+    author: "Brown, Roediger, McDaniel",
+    area: "mind",
+    note: "",
+  },
+  {
+    title: "Automate the Boring Stuff with Python",
+    author: "Al Sweigart",
+    area: "mission",
+    note: "Free online",
+  },
+  {
+    title: "No More Mr. Nice Guy",
+    author: "Robert Glover",
+    area: "emotions",
+    note: "",
+  },
   { title: "Deep Work", author: "Cal Newport", area: "mind", note: "" },
-  { title: "The Richest Man in Babylon", author: "George S. Clason", area: "money", note: "Free online" },
-  { title: "Man's Search for Meaning", author: "Viktor Frankl", area: "spirit", note: "" },
-  { title: "Meditations", author: "Marcus Aurelius", area: "spirit", note: "Free in older translations" },
-  { title: "The Psychology of Money", author: "Morgan Housel", area: "money", note: "" },
-  { title: "How to Win Friends and Influence People", author: "Dale Carnegie", area: "people", note: "" },
+  {
+    title: "The Richest Man in Babylon",
+    author: "George S. Clason",
+    area: "money",
+    note: "Free online",
+  },
+  {
+    title: "Man's Search for Meaning",
+    author: "Viktor Frankl",
+    area: "spirit",
+    note: "",
+  },
+  {
+    title: "Meditations",
+    author: "Marcus Aurelius",
+    area: "spirit",
+    note: "Free in older translations",
+  },
+  {
+    title: "The Psychology of Money",
+    author: "Morgan Housel",
+    area: "money",
+    note: "",
+  },
+  {
+    title: "How to Win Friends and Influence People",
+    author: "Dale Carnegie",
+    area: "people",
+    note: "",
+  },
 
-  { kind: "article", title: "Identity-Based Habits", author: "James Clear", area: "spirit", note: "Become the person first", url: "https://jamesclear.com/identity-based-habits" },
-  { kind: "article", title: "Mark Manson's free articles on dating and relationships", author: "Mark Manson", area: "people", note: "Read one a week next to Models", url: "https://markmanson.net" },
-  { kind: "talk", title: "You and Your Research", author: "Richard Hamming", area: "mission", note: "How people do great work" },
-  { kind: "article", title: "How to Do Great Work", author: "Paul Graham", area: "mission", note: "", url: "https://paulgraham.com/greatwork.html" },
-  { kind: "article", title: "Do Things That Don't Scale", author: "Paul Graham", area: "money", note: "For the driving-school sites", url: "https://paulgraham.com/ds.html" },
-  { kind: "paper", title: "Attention Is All You Need", author: "Vaswani et al., 2017", area: "mission", note: "The transformer paper", url: "https://arxiv.org/abs/1706.03762" },
-  { kind: "article", title: "A Recipe for Training Neural Networks", author: "Andrej Karpathy", area: "mission", note: "", url: "https://karpathy.github.io/2019/04/25/recipe/" },
+  {
+    kind: "article",
+    title: "Identity-Based Habits",
+    author: "James Clear",
+    area: "spirit",
+    note: "Become the person first",
+    url: "https://jamesclear.com/identity-based-habits",
+  },
+  {
+    kind: "article",
+    title: "Mark Manson's free articles on dating and relationships",
+    author: "Mark Manson",
+    area: "people",
+    note: "Read one a week next to Models",
+    url: "https://markmanson.net",
+  },
+  {
+    kind: "talk",
+    title: "You and Your Research",
+    author: "Richard Hamming",
+    area: "mission",
+    note: "How people do great work",
+  },
+  {
+    kind: "article",
+    title: "How to Do Great Work",
+    author: "Paul Graham",
+    area: "mission",
+    note: "",
+    url: "https://paulgraham.com/greatwork.html",
+  },
+  {
+    kind: "article",
+    title: "Do Things That Don't Scale",
+    author: "Paul Graham",
+    area: "money",
+    note: "For the driving-school sites",
+    url: "https://paulgraham.com/ds.html",
+  },
+  {
+    kind: "paper",
+    title: "Attention Is All You Need",
+    author: "Vaswani et al., 2017",
+    area: "mission",
+    note: "The transformer paper",
+    url: "https://arxiv.org/abs/1706.03762",
+  },
+  {
+    kind: "article",
+    title: "A Recipe for Training Neural Networks",
+    author: "Andrej Karpathy",
+    area: "mission",
+    note: "",
+    url: "https://karpathy.github.io/2019/04/25/recipe/",
+  },
 ];
 
 /* ---------- mission: learning path and projects ---------- */
@@ -331,11 +516,23 @@ export const SEED_COURSES: SeedCourse[] = [
 
 /** How a real project gets built: each project moves through these stages. */
 export const BUILD_STAGES = [
-  { name: "Problem", means: "One user and one problem, written in one sentence" },
-  { name: "Smallest version", means: "The least that solves it, built in a week or two" },
+  {
+    name: "Problem",
+    means: "One user and one problem, written in one sentence",
+  },
+  {
+    name: "Smallest version",
+    means: "The least that solves it, built in a week or two",
+  },
   { name: "Live", means: "Deployed with a link anyone can open" },
-  { name: "Real user", means: "Someone real uses it; note what they do and say" },
-  { name: "Improve weekly", means: "One improvement a week, from what users do" },
+  {
+    name: "Real user",
+    means: "Someone real uses it; note what they do and say",
+  },
+  {
+    name: "Improve weekly",
+    means: "One improvement a week, from what users do",
+  },
   { name: "Shown", means: "README, a 2-minute demo video and a post about it" },
 ] as const;
 
@@ -349,14 +546,16 @@ export const SEED_PROJECTS = [
   },
   {
     name: "AI driving-theory tutor",
-    pitch: "Quizzes learner drivers on French road rules and explains each wrong answer with an AI model.",
+    pitch:
+      "Quizzes learner drivers on French road rules and explains each wrong answer with an AI model.",
     next: "50 questions and a quiz screen",
     url: "",
     stage: 0,
   },
   {
     name: "Driving-school website",
-    pitch: "A site for my first driving-school client: booking, prices and reviews.",
+    pitch:
+      "A site for my first driving-school client: booking, prices and reviews.",
     next: "Sign the client (January)",
     url: "",
     stage: 0,

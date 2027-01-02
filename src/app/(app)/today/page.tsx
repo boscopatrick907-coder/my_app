@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { addDays, isDay, nowIn, weekStart, weekdayIndex } from "@/lib/dates";
+import { getBusinessJob } from "@/lib/business-queries";
 import { lessonLabel } from "@/lib/mission";
 import { getLearnLine, getLessons } from "@/lib/mission-queries";
-import { getHabitsForDay, getJournal, getPlanBasics, getWeekPlan, getWeekReview } from "@/lib/plan-queries";
+import {
+  getHabitsForDay,
+  getJournal,
+  getPlanBasics,
+  getWeekPlan,
+  getWeekReview,
+} from "@/lib/plan-queries";
 import { getDay } from "@/lib/queries";
 import { getTz, getUser } from "@/lib/session";
 import { DayTop, JournalCard, Minimums } from "./plan-today";
@@ -20,13 +27,28 @@ export default function TodayPage({ searchParams }: PageProps<"/today">) {
   );
 }
 
-async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["searchParams"] }) {
+async function TodayView({
+  searchParams,
+}: {
+  searchParams: PageProps<"/today">["searchParams"];
+}) {
   const [user, tz, sp] = await Promise.all([getUser(), getTz(), searchParams]);
   const now = nowIn(tz);
-  const requested = typeof sp.d === "string" && isDay(sp.d) && sp.d <= now.day ? sp.d : now.day;
+  const requested =
+    typeof sp.d === "string" && isDay(sp.d) && sp.d <= now.day ? sp.d : now.day;
   const basics = await getPlanBasics(user.id, now.day);
   const week = weekStart(requested);
-  const [blocks, habits, journal, yesterday, lastWeek, thisWeek, lessons, learnLine] = await Promise.all([
+  const [
+    blocks,
+    habits,
+    journal,
+    yesterday,
+    lastWeek,
+    thisWeek,
+    lessons,
+    learnLine,
+    job,
+  ] = await Promise.all([
     getDay(user.id, requested),
     getHabitsForDay(user.id, requested, basics.planStart),
     getJournal(user.id, requested),
@@ -35,11 +57,24 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
     weekdayIndex(requested) === 6 ? getWeekReview(user.id, week) : null,
     getLessons(user.id, requested),
     getLearnLine(user.id, requested),
+    getBusinessJob(user.id, requested),
   ]);
+  const business = blocks.find((b) => b.title === "Business");
+  const notes: Record<string, { text: string; href: string }> =
+    Object.fromEntries(
+      [...lessons].map(([blockId, c]) => [
+        blockId,
+        { text: lessonLabel(c), href: "/mission#learn" },
+      ]),
+    );
+  if (business && job)
+    notes[business.id] = { text: job, href: "/money#clients" };
   const first = user.name.split(" ")[0];
   const isToday = requested === now.day;
   const code = basics.code.split("\n").filter(Boolean);
-  const daily = habits.filter((h) => h.cadence === "day" && h.auto !== "code" && !h.linked);
+  const daily = habits.filter(
+    (h) => h.cadence === "day" && h.auto !== "code" && !h.linked,
+  );
   return (
     <TodayBoard
       key={requested}
@@ -49,7 +84,11 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
       prevDay={addDays(requested, -1)}
       nextDay={requested < now.day ? addDays(requested, 1) : null}
       firstName={first}
-      dayNumber={Math.floor((Date.parse(requested) - Date.parse(basics.planStart)) / 86_400_000) + 1}
+      dayNumber={
+        Math.floor(
+          (Date.parse(requested) - Date.parse(basics.planStart)) / 86_400_000,
+        ) + 1
+      }
       blocks={blocks.map((b) => ({
         id: b.id,
         title: b.title,
@@ -67,14 +106,34 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
         <DayTop
           isToday={isToday}
           topTask={yesterday?.topTask || null}
-          extraAction={lastWeek?.extraArea && lastWeek.extraAction ? { area: lastWeek.extraArea, action: lastWeek.extraAction } : null}
+          extraAction={
+            lastWeek?.extraArea && lastWeek.extraAction
+              ? { area: lastWeek.extraArea, action: lastWeek.extraAction }
+              : null
+          }
           reviewDue={!!thisWeek && !thisWeek.done}
         />
       }
-      lessons={Object.fromEntries([...lessons].map(([blockId, c]) => [blockId, lessonLabel(c)]))}
-      habits={<Minimums day={requested} isToday={isToday} habits={habits} focus={basics.focus} code={code} learnLine={learnLine} />}
+      lessons={notes}
+      habits={
+        <Minimums
+          day={requested}
+          isToday={isToday}
+          habits={habits}
+          focus={basics.focus}
+          code={code}
+          learnLine={learnLine}
+        />
+      }
       habitCount={`${daily.filter((h) => h.done).length}/${daily.length}`}
-      journal={<JournalCard key={requested} day={requested} isToday={isToday} journal={journal} />}
+      journal={
+        <JournalCard
+          key={requested}
+          day={requested}
+          isToday={isToday}
+          journal={journal}
+        />
+      }
       journalDone={!!journal}
     />
   );

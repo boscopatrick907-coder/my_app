@@ -16,7 +16,7 @@ const LINKS = [
   { href: "/goals", label: "Goals", hint: "What you're working towards", Icon: IconTarget },
   { href: "/routine", label: "Timetable", hint: "Change your blocks and times", Icon: IconClock },
   { href: "/plan/review", label: "Weekly review", hint: "Score the week every Sunday", Icon: IconBook },
-  { href: "/money", label: "Money", hint: "Expenses and this month's budget", Icon: IconWallet },
+  { href: "/money", label: "Money", hint: "Clients, the startup, expenses", Icon: IconWallet },
 ] as const;
 
 export default function MorePage() {
