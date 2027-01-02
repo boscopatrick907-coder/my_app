@@ -36,6 +36,24 @@ import {
 import { useSubmit } from "@/lib/use-submit";
 import styles from "./plan.module.css";
 
+const AUTO_LABEL: Record<string, string> = {
+  journal: "done when you write your journal",
+  expense: "done when you log an expense",
+  github: "done when you push to GitHub",
+  learnlog: "done when you write what you learned",
+  ship: "done when you mark something shipped",
+  interview: "done when you log a problem interview",
+  reading: "done when you log pages on Mind",
+  practice: "done when you tick a practice on Mind",
+  idea: "done when you write an idea on Mind",
+  workout: "done when you log a workout on Body",
+  strength: "done when you log a strength session",
+  run: "done when you log the run",
+  conversation: "done when you log someone new on People",
+  contact: "done when you log a call or message on People",
+  challenge: "done when you do the week's challenge on People",
+};
+
 type AreaView = {
   id: string;
   level: number;
@@ -875,18 +893,9 @@ function Habits({ habits }: { habits: HabitView[] }) {
                             linked to your timetable
                           </>
                         )}
-                        {h.auto === "journal" &&
-                          ", done when you write your journal"}
-                        {h.auto === "expense" &&
-                          ", done when you log an expense"}
-                        {h.auto === "github" &&
-                          ", done when you push to GitHub"}
-                        {h.auto === "learnlog" &&
-                          ", done when you write what you learned"}
-                        {h.auto === "ship" &&
-                          ", done when you mark something shipped"}
-                        {h.auto === "interview" &&
-                          ", done when you log a problem interview"}
+                        {h.auto &&
+                          AUTO_LABEL[h.auto] &&
+                          `, ${AUTO_LABEL[h.auto]}`}
                       </small>
                     </span>
                     <button

@@ -159,7 +159,9 @@ type SeedHabit = {
  * learnlog (a "what I learned" line), ship (something shipped for a project),
  * interview (a problem interview logged), reading (pages logged),
  * practice (a practice from a book done), idea (a note from a book written),
- * workout (any workout logged), strength (a strength session), run (a run).
+ * workout (any workout logged), strength (a strength session), run (a run),
+ * conversation (someone new logged on People), contact (a call, message or
+ * visit logged), challenge (the week's confidence challenge done).
  */
 export type HabitAuto =
   | "journal"
@@ -174,7 +176,10 @@ export type HabitAuto =
   | "idea"
   | "workout"
   | "strength"
-  | "run";
+  | "run"
+  | "conversation"
+  | "contact"
+  | "challenge";
 
 const MON_FRI = 0b0011111;
 
@@ -291,8 +296,22 @@ export const SEED_HABITS: SeedHabit[] = [
     target: 3,
   },
 
-  { area: "people", title: "One real conversation with someone new" },
-  { area: "people", title: "Message or call family or a good friend" },
+  {
+    area: "people",
+    title: "One real conversation with someone new",
+    auto: "conversation",
+  },
+  {
+    area: "people",
+    title: "Message or call family or a good friend",
+    auto: "contact",
+  },
+  {
+    area: "people",
+    title: "This week's confidence challenge",
+    cadence: "week",
+    auto: "challenge",
+  },
   {
     area: "people",
     title: "Time with family: help at home, eat together",

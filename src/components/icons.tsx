@@ -108,6 +108,14 @@ export const IconBookOpen = (p: P) => (
     <path d="M12 6.5V20" />
   </svg>
 );
+export const IconPeople = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5" />
+    <circle cx="17" cy="9" r="2.4" />
+    <path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.6" />
+  </svg>
+);
 export const IconRun = (p: P) => (
   <svg {...base} {...p}>
     <circle cx="14" cy="4.5" r="1.8" />

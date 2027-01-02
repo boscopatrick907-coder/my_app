@@ -229,6 +229,10 @@ export const userPlan = pgTable("user_plan", {
   bodyStart: date("body_start", { mode: "string" }),
   /** "thu" | "sun": the day of the weekly run. */
   runDay: text("run_day").default("sun").notNull(),
+  /** Set once the People upgrade (keep-in-touch list, confidence ladder) has been added. */
+  peopleSeeded: boolean("people_seeded").default(false).notNull(),
+  /** Monday the 12-week confidence ladder started. */
+  peopleStart: date("people_start", { mode: "string" }),
   /** Set once the Mind upgrade (shelves, reading block, notes and practice) has been added. */
   mindSeeded: boolean("mind_seeded").default(false).notNull(),
   /** Set once the Money upgrade (clients pipeline, offer, startup path) has been added. */
@@ -776,3 +780,62 @@ export type Project = typeof project.$inferSelect;
 export type Application = typeof application.$inferSelect;
 export type Book = typeof book.$inferSelect;
 export type Expense = typeof expense.$inferSelect;
+
+/** Someone to keep in touch with. circle: "family" | "close" | "friend" | "network" | "new". everyDays null = no reminder. */
+export const person = pgTable(
+  "person",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    circle: text("circle").default("friend").notNull(),
+    everyDays: integer("every_days"),
+    lastContact: date("last_contact", { mode: "string" }),
+    /** "MM-DD". */
+    birthday: text("birthday"),
+    /** What's going on in their life. */
+    notes: text("notes").default("").notNull(),
+    /** Something to ask or tell them next time. */
+    askNext: text("ask_next").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("person_user_idx").on(t.userId)],
+);
+
+/** A conversation. kind: "call" | "message" | "met" | "new" (someone you didn't know). */
+export const contactLog = pgTable(
+  "contact_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    personId: uuid("person_id").references(() => person.id, {
+      onDelete: "set null",
+    }),
+    day: date("day", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("contact_log_user_day_idx").on(t.userId, t.day)],
+);
+
+/** A confidence challenge done. challenge: an id from CHALLENGES in src/lib/people.ts. feel: "easy" | "ok" | "hard". */
+export const challengeLog = pgTable(
+  "challenge_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    challenge: text("challenge").notNull(),
+    note: text("note").default("").notNull(),
+    feel: text("feel").default("ok").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("challenge_log_user_day_idx").on(t.userId, t.day)],
+);

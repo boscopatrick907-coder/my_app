@@ -9,6 +9,8 @@ import type { HabitToday } from "@/lib/plan-queries";
 import { LineForm } from "../mission/learn-tab";
 import { PageForm, PracticeCard } from "../mind/parts";
 import { GroomDue } from "../body/groom-due";
+import { BirthdayNotice, ContactDue, MetMini } from "../people/today-parts";
+import type { PeopleToday } from "@/lib/people-queries";
 import styles from "./plan-today.module.css";
 
 type Journal = { wentWell: string; improve: string; topTask: string } | null;
@@ -149,6 +151,7 @@ export function Minimums({
   learnLine = "",
   reading,
   body,
+  people,
 }: {
   day: string;
   isToday: boolean;
@@ -160,6 +163,7 @@ export function Minimums({
   /** The book you're reading, the practice from it and a note to reread. */
   reading?: ReadingToday;
   /** Today's workout and the grooming that's due. */
+  people?: PeopleToday;
   body?: {
     session: { id: string; name: string; kind: string };
     done: boolean;
@@ -329,6 +333,17 @@ export function Minimums({
                   Pick the book to read
                 </Link>
               ))}
+            {h.auto === "contact" &&
+              !h.done &&
+              people &&
+              (people.due.length && isToday ? (
+                <ContactDue due={people.due} />
+              ) : (
+                <Link href="/people" className={styles.miniLink}>
+                  Log it on People
+                </Link>
+              ))}
+            {h.auto === "conversation" && !h.done && isToday && <MetMini />}
             {h.auto === "github" && !h.done && (
               <Link href="/mission#build" className={styles.miniLink}>
                 Ticks itself when you push
@@ -337,6 +352,10 @@ export function Minimums({
           </HabitRow>
         ))}
       </ul>
+
+      {people && people.birthdays.length > 0 && isToday && (
+        <BirthdayNotice birthdays={people.birthdays} />
+      )}
 
       {body && body.due.length > 0 && isToday && (
         <GroomDue day={day} due={body.due} />
@@ -391,6 +410,11 @@ export function Minimums({
               >
                 <div className={styles.hText}>
                   <span className={styles.hTitle}>{h.title}</span>
+                  {h.auto === "challenge" && people && (
+                    <Link href="/people#confidence" className={styles.miniLink}>
+                      {people.challenge.title}
+                    </Link>
+                  )}
                   <small>
                     {lifeArea(h.area).name}
                     <span className="num">

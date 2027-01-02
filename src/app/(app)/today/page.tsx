@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { addDays, isDay, nowIn, weekStart, weekdayIndex } from "@/lib/dates";
 import { getBodyToday } from "@/lib/body-queries";
+import { getPeopleToday } from "@/lib/people-queries";
 import { getBusinessJob } from "@/lib/business-queries";
 import { PAGES_PER_NIGHT } from "@/lib/mind";
 import { getReadingToday } from "@/lib/mind-queries";
@@ -53,6 +54,7 @@ async function TodayView({
     job,
     reading,
     body,
+    people,
   ] = await Promise.all([
     getDay(user.id, requested),
     getHabitsForDay(user.id, requested, basics.planStart),
@@ -65,6 +67,7 @@ async function TodayView({
     getBusinessJob(user.id, requested),
     getReadingToday(user.id, requested),
     getBodyToday(user.id, requested),
+    getPeopleToday(user.id, requested),
   ]);
   const business = blocks.find((b) => b.title === "Business");
   const notes: Record<string, { text: string; href: string }> =
@@ -161,6 +164,7 @@ async function TodayView({
           learnLine={learnLine}
           reading={reading}
           body={body}
+          people={people}
         />
       }
       habitCount={`${daily.filter((h) => h.done).length}/${daily.length}`}

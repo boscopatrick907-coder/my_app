@@ -14,6 +14,8 @@ import {
   practiceCheck,
   readingLog,
   workoutLog,
+  contactLog,
+  challengeLog,
   journal,
   learnLog,
   monthPlan,
@@ -27,6 +29,7 @@ import {
 import { addDays, dayIn, monthOf, runsOn, weekStart } from "./dates";
 import { githubPushTimes } from "./github";
 import { seedBody } from "./body-seed";
+import { seedPeople } from "./people-seed";
 import { seedBusiness } from "./business-seed";
 import { seedMind } from "./mind-seed";
 import { seedMission } from "./mission-seed";
@@ -101,6 +104,7 @@ export const ensureMission = cache(async (userId: string, today: string) => {
       business: userPlan.businessSeeded,
       mind: userPlan.mindSeeded,
       body: userPlan.bodySeeded,
+      people: userPlan.peopleSeeded,
     })
     .from(userPlan)
     .where(eq(userPlan.userId, userId));
@@ -108,6 +112,7 @@ export const ensureMission = cache(async (userId: string, today: string) => {
   if (plan && !plan.business) await seedBusiness(userId);
   if (plan && !plan.mind) await seedMind(userId);
   if (plan && !plan.body) await seedBody(userId, today);
+  if (plan && !plan.people) await seedPeople(userId, today);
 });
 
 /* ---------- habits ---------- */
@@ -138,6 +143,8 @@ async function doneIndex(
     practised,
     ideas,
     workouts,
+    contacts,
+    challenges,
   ] = await Promise.all([
     db
       .select({ habitId: habitCheck.habitId, day: habitCheck.day })
@@ -272,6 +279,30 @@ async function doneIndex(
             ),
           )
       : [],
+    wants("conversation") || wants("contact")
+      ? db
+          .select({ day: contactLog.day, kind: contactLog.kind })
+          .from(contactLog)
+          .where(
+            and(
+              eq(contactLog.userId, userId),
+              gte(contactLog.day, from),
+              lte(contactLog.day, to),
+            ),
+          )
+      : [],
+    wants("challenge")
+      ? db
+          .select({ day: challengeLog.day })
+          .from(challengeLog)
+          .where(
+            and(
+              eq(challengeLog.userId, userId),
+              gte(challengeLog.day, from),
+              lte(challengeLog.day, to),
+            ),
+          )
+      : [],
   ]);
   const checked = new Set(checks.map((c) => `${c.habitId}|${c.day}`));
   const ticked = new Set(ticks.map((t) => `${t.blockId}|${t.day}`));
@@ -294,6 +325,13 @@ async function doneIndex(
   const ran = new Set(
     workouts.filter((l) => l.kind === "run").map((l) => l.day),
   );
+  const metNew = new Set(
+    contacts.filter((c) => c.kind === "new").map((c) => c.day),
+  );
+  const kept = new Set(
+    contacts.filter((c) => c.kind !== "new").map((c) => c.day),
+  );
+  const challenged = new Set(challenges.map((c) => c.day));
   return (h, day) =>
     checked.has(`${h.id}|${day}`) ||
     (!!h.blockId && ticked.has(`${h.blockId}|${day}`)) ||
@@ -308,7 +346,10 @@ async function doneIndex(
     (h.auto === "idea" && noted.has(day)) ||
     (h.auto === "workout" && trained.has(day)) ||
     (h.auto === "strength" && strong.has(day)) ||
-    (h.auto === "run" && ran.has(day));
+    (h.auto === "run" && ran.has(day)) ||
+    (h.auto === "conversation" && metNew.has(day)) ||
+    (h.auto === "contact" && kept.has(day)) ||
+    (h.auto === "challenge" && challenged.has(day));
 }
 
 /** Days (in the viewer's time zone) with a public push to GitHub; empty when no username is set or GitHub can't be reached. */

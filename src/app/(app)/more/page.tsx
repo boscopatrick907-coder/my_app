@@ -8,6 +8,7 @@ import {
   IconChevron,
   IconClock,
   IconFocus,
+  IconPeople,
   IconRun,
   IconTarget,
   IconWallet,
@@ -32,6 +33,12 @@ const LINKS = [
     label: "Body",
     hint: "Today's workout, the weekly run, skin care and clothes",
     Icon: IconRun,
+  },
+  {
+    href: "/people",
+    label: "People",
+    hint: "Who to call, someone new each day, the weekly confidence challenge",
+    Icon: IconPeople,
   },
   {
     href: "/dashboard",

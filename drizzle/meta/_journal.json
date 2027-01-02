@@ -64,6 +64,13 @@
       "when": 1798872570540,
       "tag": "0008_merge_emotions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798873132590,
+      "tag": "0009_people",
+      "breakpoints": true
     }
   ]
 }
