@@ -55,6 +55,11 @@
 .row[data-done] .title { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .row[data-rest] .title { color: var(--muted); font-weight: 500; }
 .detail { margin: 2px 0 0 18px; color: var(--muted); font-size: 14px; }
+.lesson {
+  display: inline-block; margin: 2px 0 0 18px; font-size: 14px; font-weight: 600; color: var(--accent-ink);
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px;
+}
+.nowLesson { color: #fff; font-size: 14px; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .4); text-underline-offset: 3px; }
 .now { font-size: 12px; font-weight: 700; color: #fff; background: var(--camwood); border-radius: 99px; padding: 1px 9px; text-decoration: none; }
 .restTag { font-size: 13px; color: var(--muted); padding-right: 4px; }
 
@@ -81,7 +86,7 @@
 @media (max-width: 420px) {
   .row { grid-template-columns: 3.8em minmax(0, 1fr) auto; gap: 10px; padding-inline: 6px; }
   .time { font-size: 15px; }
-  .detail, .counter { margin-left: 0; }
+  .detail, .counter, .lesson { margin-left: 0; }
 }
 
 /* now card in the hero */

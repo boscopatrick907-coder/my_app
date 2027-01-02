@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
-import { IconChart, IconClock, IconLevels, IconLogout, IconMore, IconSun, IconTarget, IconWallet } from "./icons";
+import { IconChart, IconClock, IconCode, IconLevels, IconLogout, IconMore, IconSun, IconTarget, IconWallet } from "./icons";
 import styles from "./shell.module.css";
 
 const LINKS = [
   { href: "/today", label: "Today", Icon: IconSun },
   { href: "/plan", label: "Plan", Icon: IconLevels },
+  { href: "/mission", label: "Mission", Icon: IconCode },
   { href: "/money", label: "Money", Icon: IconWallet },
   { href: "/dashboard", label: "Dashboard", Icon: IconChart },
   { href: "/goals", label: "Goals", Icon: IconTarget },
@@ -30,13 +31,13 @@ export function RailNav() {
   );
 }
 
-/** Phone tabs: the four daily screens, then More for goals, timetable and settings. */
+/** Phone tabs: the four daily screens, then More for stats, goals, timetable and settings. */
 const TABS = [
   { href: "/today", label: "Today", Icon: IconSun, match: ["/today"] },
   { href: "/plan", label: "Plan", Icon: IconLevels, match: ["/plan"] },
   { href: "/money", label: "Money", Icon: IconWallet, match: ["/money"] },
-  { href: "/dashboard", label: "Stats", Icon: IconChart, match: ["/dashboard"] },
-  { href: "/more", label: "More", Icon: IconMore, match: ["/more", "/goals", "/routine"] },
+  { href: "/mission", label: "Mission", Icon: IconCode, match: ["/mission"] },
+  { href: "/more", label: "More", Icon: IconMore, match: ["/more", "/goals", "/routine", "/dashboard", "/focus"] },
 ] as const;
 
 export function TabBar() {

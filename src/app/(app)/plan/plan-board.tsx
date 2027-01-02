@@ -893,6 +893,12 @@ function Habits({ habits }: { habits: HabitView[] }) {
                           ", done when you write your journal"}
                         {h.auto === "expense" &&
                           ", done when you log an expense"}
+                        {h.auto === "github" &&
+                          ", done when you push to GitHub"}
+                        {h.auto === "learnlog" &&
+                          ", done when you write what you learned"}
+                        {h.auto === "ship" &&
+                          ", done when you mark something shipped"}
                       </small>
                     </span>
                     <button

@@ -108,3 +108,8 @@ export function formatMonth(month: string, opts: Intl.DateTimeFormatOptions = { 
 export function inLastWeekOfMonth(day: string) {
   return monthOf(addDays(day, 7)) !== monthOf(day);
 }
+
+/** The "YYYY-MM-DD" day an instant falls on in a time zone. */
+export function dayIn(tz: string, instant: string | Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(instant));
+}

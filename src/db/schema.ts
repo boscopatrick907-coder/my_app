@@ -218,6 +218,10 @@ export const userPlan = pgTable("user_plan", {
   code: text("code").default("").notNull(),
   /** Monthly spending budget in FCFA, null = not set. */
   monthlyBudget: integer("monthly_budget"),
+  /** Public GitHub username: a push that day ticks "Push my work to GitHub". */
+  githubUser: text("github_user").default("").notNull(),
+  /** Set once the Mission upgrade (learning path, projects, Learn AI block) has been added. */
+  missionSeeded: boolean("mission_seeded").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -386,6 +390,119 @@ export const book = pgTable(
   (t) => [index("book_user_idx").on(t.userId)],
 );
 
+/* ---------- mission: learning path, projects, applications ---------- */
+
+/**
+ * One course or book in the learning path, in order. It lives in a timetable
+ * block on some weekdays; on those days the first unfinished item of that
+ * block is "today's lesson".
+ */
+export const course = pgTable(
+  "course",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    title: text("title").notNull(),
+    /** Who teaches it and where: "Harvard, free", "Coursera". */
+    provider: text("provider").default("").notNull(),
+    /** "course" | "book" */
+    kind: text("kind").default("course").notNull(),
+    url: text("url").default("").notNull(),
+    /** "lectures", "modules", "chapters"… */
+    unit: text("unit").default("modules").notNull(),
+    total: integer("total").notNull(),
+    done: integer("done").default(0).notNull(),
+    blockId: uuid("block_id").references(() => routineBlock.id, { onDelete: "set null" }),
+    /** Bitmask of weekdays inside that block, bit 0 = Monday. */
+    days: integer("days").default(127).notNull(),
+    /** Target window, "YYYY-MM". */
+    startMonth: text("start_month").notNull(),
+    endMonth: text("end_month").notNull(),
+    finishedOn: date("finished_on", { mode: "string" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("course_user_idx").on(t.userId)],
+);
+
+/** "What I learned today": one line a day, turned into posts on Sunday. */
+export const learnLog = pgTable(
+  "learn_log",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    line: text("line").notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+/** A real project. `stage` 0–5 follows the build method shown on the Mission page. status: "active" | "paused" | "done". */
+export const project = pgTable(
+  "project",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    /** Who it is for and what it does, one sentence. */
+    pitch: text("pitch").default("").notNull(),
+    /** The next milestone. */
+    next: text("next").default("").notNull(),
+    url: text("url").default("").notNull(),
+    stage: integer("stage").default(0).notNull(),
+    status: text("status").default("active").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("project_user_idx").on(t.userId)],
+);
+
+/** Something visible shipped for a project on a day: a demo, a feature, a video. */
+export const projectShip = pgTable(
+  "project_ship",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.projectId, t.day] }), index("project_ship_user_day_idx").on(t.userId, t.day)],
+);
+
+/** An internship application. status: "applied" | "replied" | "interview" | "offer" | "no". */
+export const application = pgTable(
+  "application",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    company: text("company").notNull(),
+    role: text("role").default("").notNull(),
+    url: text("url").default("").notNull(),
+    appliedOn: date("applied_on", { mode: "string" }).notNull(),
+    status: text("status").default("applied").notNull(),
+    followedUpOn: date("followed_up_on", { mode: "string" }),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("application_user_idx").on(t.userId)],
+);
+
 export type Habit = typeof habit.$inferSelect;
+export type Course = typeof course.$inferSelect;
+export type Project = typeof project.$inferSelect;
+export type Application = typeof application.$inferSelect;
 export type Book = typeof book.$inferSelect;
 export type Expense = typeof expense.$inferSelect;

@@ -104,3 +104,5 @@
 .flat > li:first-child { border-top: 0; }
 .areaName { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-top: 1px; }
 .flat .focusTag { font-size: 11px; }
+.lineBox { flex-basis: 100%; padding: 4px 0 6px; }
+.learned { flex-basis: 100%; color: var(--ink); font-style: italic; font-size: 13.5px; }

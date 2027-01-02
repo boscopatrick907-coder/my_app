@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { addDays, isDay, nowIn, weekStart, weekdayIndex } from "@/lib/dates";
+import { lessonLabel } from "@/lib/mission";
+import { getLearnLine, getLessons } from "@/lib/mission-queries";
 import { getHabitsForDay, getJournal, getPlanBasics, getWeekPlan, getWeekReview } from "@/lib/plan-queries";
 import { getDay } from "@/lib/queries";
 import { getTz, getUser } from "@/lib/session";
@@ -24,13 +26,15 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
   const requested = typeof sp.d === "string" && isDay(sp.d) && sp.d <= now.day ? sp.d : now.day;
   const basics = await getPlanBasics(user.id, now.day);
   const week = weekStart(requested);
-  const [blocks, habits, journal, yesterday, lastWeek, thisWeek] = await Promise.all([
+  const [blocks, habits, journal, yesterday, lastWeek, thisWeek, lessons, learnLine] = await Promise.all([
     getDay(user.id, requested),
     getHabitsForDay(user.id, requested, basics.planStart),
     getJournal(user.id, requested),
     getJournal(user.id, addDays(requested, -1)),
     getWeekPlan(user.id, addDays(week, -7)),
     weekdayIndex(requested) === 6 ? getWeekReview(user.id, week) : null,
+    getLessons(user.id, requested),
+    getLearnLine(user.id, requested),
   ]);
   const first = user.name.split(" ")[0];
   const isToday = requested === now.day;
@@ -67,7 +71,8 @@ async function TodayView({ searchParams }: { searchParams: PageProps<"/today">["
           reviewDue={!!thisWeek && !thisWeek.done}
         />
       }
-      habits={<Minimums day={requested} isToday={isToday} habits={habits} focus={basics.focus} code={code} />}
+      lessons={Object.fromEntries([...lessons].map(([blockId, c]) => [blockId, lessonLabel(c)]))}
+      habits={<Minimums day={requested} isToday={isToday} habits={habits} focus={basics.focus} code={code} learnLine={learnLine} />}
       habitCount={`${daily.filter((h) => h.done).length}/${daily.length}`}
       journal={<JournalCard key={requested} day={requested} isToday={isToday} journal={journal} />}
       journalDone={!!journal}

@@ -10,14 +10,19 @@ import {
   habit,
   habitCheck,
   journal,
+  learnLog,
   monthPlan,
+  projectShip,
   routineBlock,
   userPlan,
   weekPlan,
   weekScore,
   type Habit,
 } from "@/db/schema";
-import { addDays, monthOf, runsOn, weekStart } from "./dates";
+import { addDays, dayIn, monthOf, runsOn, weekStart } from "./dates";
+import { githubPushTimes } from "./github";
+import { seedMission } from "./mission-seed";
+import { getTz } from "./session";
 import { DEFAULT_CODE, LIFE_AREAS, LIFE_AREA_IDS, SEED_BOOKS, SEED_HABITS, STARTING_FOCUS, WEEKS_TO_LEVEL_UP } from "./plan";
 
 /**
@@ -51,6 +56,12 @@ export const ensurePlan = cache(async (userId: string, today: string) => {
   });
 });
 
+/** The Mission upgrade, added once to accounts made before it existed (and to new ones). */
+export const ensureMission = cache(async (userId: string, today: string) => {
+  const [plan] = await db.select({ seeded: userPlan.missionSeeded }).from(userPlan).where(eq(userPlan.userId, userId));
+  if (plan && !plan.seeded) await seedMission(userId, today);
+});
+
 /* ---------- habits ---------- */
 
 type DoneIndex = (h: Habit, day: string) => boolean;
@@ -58,7 +69,8 @@ type DoneIndex = (h: Habit, day: string) => boolean;
 /** Everything needed to tell whether a habit was done on any day in [from, to]. */
 async function doneIndex(userId: string, habits: Habit[], from: string, to: string): Promise<DoneIndex> {
   const blockIds = [...new Set(habits.map((h) => h.blockId).filter((b): b is string => !!b))];
-  const [checks, ticks, journals, spends] = await Promise.all([
+  const wants = (a: string) => habits.some((h) => h.auto === a);
+  const [checks, ticks, journals, spends, lines, ships, pushes] = await Promise.all([
     db
       .select({ habitId: habitCheck.habitId, day: habitCheck.day })
       .from(habitCheck)
@@ -77,16 +89,42 @@ async function doneIndex(userId: string, habits: Habit[], from: string, to: stri
       .select({ day: expense.day })
       .from(expense)
       .where(and(eq(expense.userId, userId), gte(expense.day, from), lte(expense.day, to))),
+    wants("learnlog")
+      ? db
+          .select({ day: learnLog.day })
+          .from(learnLog)
+          .where(and(eq(learnLog.userId, userId), gte(learnLog.day, from), lte(learnLog.day, to)))
+      : [],
+    wants("ship")
+      ? db
+          .select({ day: projectShip.day })
+          .from(projectShip)
+          .where(and(eq(projectShip.userId, userId), gte(projectShip.day, from), lte(projectShip.day, to)))
+      : [],
+    wants("github") ? pushDays(userId) : new Set<string>(),
   ]);
   const checked = new Set(checks.map((c) => `${c.habitId}|${c.day}`));
   const ticked = new Set(ticks.map((t) => `${t.blockId}|${t.day}`));
   const journaled = new Set(journals.filter((j) => j.a || j.b || j.c).map((j) => j.day));
   const logged = new Set(spends.map((s) => s.day));
+  const learned = new Set(lines.map((l) => l.day));
+  const shipped = new Set(ships.map((l) => l.day));
   return (h, day) =>
     checked.has(`${h.id}|${day}`) ||
     (!!h.blockId && ticked.has(`${h.blockId}|${day}`)) ||
     (h.auto === "journal" && journaled.has(day)) ||
-    (h.auto === "expense" && logged.has(day));
+    (h.auto === "expense" && logged.has(day)) ||
+    (h.auto === "learnlog" && learned.has(day)) ||
+    (h.auto === "ship" && shipped.has(day)) ||
+    (h.auto === "github" && pushes.has(day));
+}
+
+/** Days (in the viewer's time zone) with a public push to GitHub; empty when no username is set or GitHub can't be reached. */
+async function pushDays(userId: string): Promise<Set<string>> {
+  const [[plan], tz] = await Promise.all([db.select({ login: userPlan.githubUser }).from(userPlan).where(eq(userPlan.userId, userId)), getTz()]);
+  if (!plan?.login) return new Set();
+  const times = await githubPushTimes(plan.login);
+  return new Set((times ?? []).map((t) => dayIn(tz, t)));
 }
 
 export type HabitToday = {
@@ -179,6 +217,7 @@ export async function minimumsByArea(userId: string, from: string, to: string, p
 
 export async function getPlanBasics(userId: string, today: string) {
   await ensurePlan(userId, today);
+  await ensureMission(userId, today);
   const [[plan], months] = await Promise.all([
     db.select().from(userPlan).where(eq(userPlan.userId, userId)),
     db

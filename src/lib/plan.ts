@@ -45,13 +45,13 @@ export const LIFE_AREAS = [
   {
     id: "mission",
     name: "Mission and coding",
-    identity: "I build real things with AI and code, and I ship them.",
-    why: "Coding is the mission and the future income: build, finish, show it.",
+    identity: "I'm an AI engineer who ships products people pay for.",
+    why: "Coding is the mission and the future income: learn, build, ship, show it.",
     levels: [
-      "Code 5 days a week; push to GitHub; one small project finished",
-      "Portfolio online; comfortable with Git, JavaScript and Python",
-      "An app with at least one real user; I can explain how an AI model works",
-      "3 finished projects; a paying client or an internship",
+      "Code every weekday; today's lesson done; a push to GitHub; portfolio online",
+      "Python course finished; AI driving-theory tutor live; first open-source pull request merged",
+      "A product used by 3 driving schools; 100 internship applications; ML course finished",
+      "An internship offer or product revenue; I can explain how an AI app works in an interview",
     ],
   },
   {
@@ -145,8 +145,15 @@ type SeedHabit = {
   days?: number;
   /** Title of a timetable block that counts for this habit. */
   block?: string;
-  auto?: "journal" | "expense" | "code";
+  auto?: HabitAuto;
 };
+
+/**
+ * Habits that tick themselves: journal (a journal entry that day), expense (an
+ * expense noted), code (handled on Today), github (a public push that day),
+ * learnlog (a "what I learned" line), ship (something shipped for a project).
+ */
+export type HabitAuto = "journal" | "expense" | "code" | "github" | "learnlog" | "ship";
 
 const MON_FRI = 0b0011111;
 
@@ -163,8 +170,11 @@ export const SEED_HABITS: SeedHabit[] = [
   { area: "mind", title: "Past questions for each course", cadence: "week" },
   { area: "mind", title: "Ask one question about something I don't understand", cadence: "week" },
 
-  { area: "mission", title: "30–60 min of coding or learning to code", block: "AI project" },
-  { area: "mission", title: "Push my work to GitHub" },
+  { area: "mission", title: "Today's lesson (Learn AI block)", block: "Learn AI", days: MON_FRI },
+  { area: "mission", title: "60 min building a real project", block: "AI project" },
+  { area: "mission", title: "Push my work to GitHub", auto: "github" },
+  { area: "mission", title: "One line: what I learned today", auto: "learnlog" },
+  { area: "mission", title: "Ship one visible thing: a demo, a feature, a video", cadence: "week", auto: "ship" },
 
   { area: "money", title: "Note every expense", auto: "expense" },
   { area: "money", title: "Review where my money went, cut one expense", cadence: "week" },
@@ -219,3 +229,140 @@ export const SEED_BOOKS: SeedReading[] = [
   { kind: "paper", title: "Attention Is All You Need", author: "Vaswani et al., 2017", area: "mission", note: "The transformer paper", url: "https://arxiv.org/abs/1706.03762" },
   { kind: "article", title: "A Recipe for Training Neural Networks", author: "Andrej Karpathy", area: "mission", note: "", url: "https://karpathy.github.io/2019/04/25/recipe/" },
 ];
+
+/* ---------- mission: learning path and projects ---------- */
+
+const MON_WED_FRI = 0b0010101;
+const TUE_THU = 0b0001010;
+
+export type SeedCourse = {
+  title: string;
+  provider: string;
+  kind: "course" | "book";
+  url: string;
+  unit: string;
+  total: number;
+  /** Title of the timetable block it lives in. */
+  block: string;
+  days: number;
+  /** Months after the plan starts: 0 = this month. */
+  from: number;
+  to: number;
+};
+
+/**
+ * The learning path, in order. Each block takes the first unfinished item for
+ * that weekday, so the ML course starts on Mon/Wed/Fri once Python is done.
+ */
+export const SEED_COURSES: SeedCourse[] = [
+  {
+    title: "CS50's Introduction to Programming with Python",
+    provider: "Harvard, free",
+    kind: "course",
+    url: "https://cs50.harvard.edu/python/",
+    unit: "lectures",
+    total: 10,
+    block: "Learn AI",
+    days: MON_WED_FRI,
+    from: 0,
+    to: 1,
+  },
+  {
+    title: "Mathematics for Machine Learning: Linear Algebra",
+    provider: "Imperial College London, Coursera",
+    kind: "course",
+    url: "https://www.coursera.org/specializations/mathematics-machine-learning",
+    unit: "modules",
+    total: 5,
+    block: "Learn AI",
+    days: TUE_THU,
+    from: 0,
+    to: 1,
+  },
+  {
+    title: "AI Engineering (Chip Huyen, O'Reilly)",
+    provider: "Book: building apps on foundation models",
+    kind: "book",
+    url: "",
+    unit: "chapters",
+    total: 10,
+    block: "Read",
+    days: 0b1111111,
+    from: 0,
+    to: 2,
+  },
+  {
+    title: "Machine Learning Specialization (Andrew Ng)",
+    provider: "DeepLearning.AI and Stanford, Coursera",
+    kind: "course",
+    url: "https://www.coursera.org/specializations/machine-learning-introduction",
+    unit: "modules",
+    total: 10,
+    block: "Learn AI",
+    days: MON_WED_FRI,
+    from: 2,
+    to: 4,
+  },
+  {
+    title: "Mathematics for Machine Learning: Multivariate Calculus",
+    provider: "Imperial College London, Coursera",
+    kind: "course",
+    url: "https://www.coursera.org/specializations/mathematics-machine-learning",
+    unit: "modules",
+    total: 6,
+    block: "Learn AI",
+    days: TUE_THU,
+    from: 2,
+    to: 3,
+  },
+  {
+    title: "Mathematics for Machine Learning: PCA",
+    provider: "Imperial College London, Coursera",
+    kind: "course",
+    url: "https://www.coursera.org/specializations/mathematics-machine-learning",
+    unit: "modules",
+    total: 4,
+    block: "Learn AI",
+    days: TUE_THU,
+    from: 4,
+    to: 5,
+  },
+];
+
+/** How a real project gets built: each project moves through these stages. */
+export const BUILD_STAGES = [
+  { name: "Problem", means: "One user and one problem, written in one sentence" },
+  { name: "Smallest version", means: "The least that solves it, built in a week or two" },
+  { name: "Live", means: "Deployed with a link anyone can open" },
+  { name: "Real user", means: "Someone real uses it; note what they do and say" },
+  { name: "Improve weekly", means: "One improvement a week, from what users do" },
+  { name: "Shown", means: "README, a 2-minute demo video and a post about it" },
+] as const;
+
+export const SEED_PROJECTS = [
+  {
+    name: "ma_app",
+    pitch: "My life app, with an Android focus blocker. I use it every day.",
+    next: "README and a 2-minute demo video",
+    url: "https://my-app-neon-alpha-45.vercel.app",
+    stage: 4,
+  },
+  {
+    name: "AI driving-theory tutor",
+    pitch: "Quizzes learner drivers on French road rules and explains each wrong answer with an AI model.",
+    next: "50 questions and a quiz screen",
+    url: "",
+    stage: 0,
+  },
+  {
+    name: "Driving-school website",
+    pitch: "A site for my first driving-school client: booking, prices and reviews.",
+    next: "Sign the client (January)",
+    url: "",
+    stage: 0,
+  },
+];
+
+/** Internship applications to send by the end of June. */
+export const APPLICATION_GOAL = 100;
+export const APPLICATIONS_PER_WEEK = 5;

@@ -6,6 +6,7 @@ import { markNoSpending, saveJournal, setHabitDone } from "@/app/plan-actions";
 import { IconCheck, IconLink } from "@/components/icons";
 import { lifeArea } from "@/lib/plan";
 import type { HabitToday } from "@/lib/plan-queries";
+import { LineForm } from "../mission/learn-tab";
 import styles from "./plan-today.module.css";
 
 type Journal = { wentWell: string; improve: string; topTask: string } | null;
@@ -126,12 +127,15 @@ export function Minimums({
   habits: initial,
   focus,
   code,
+  learnLine = "",
 }: {
   day: string;
   isToday: boolean;
   habits: HabitToday[];
   focus: string[];
   code: string[];
+  /** Today's "what I learned" line, if written. */
+  learnLine?: string;
 }) {
   const [habits, patch] = useOptimistic(initial, (state, p: Patch) =>
     state.map((h) =>
@@ -252,6 +256,19 @@ export function Minimums({
               <a href="#journal" className={styles.miniLink}>
                 Open the journal
               </a>
+            )}
+            {h.auto === "learnlog" &&
+              (learnLine ? (
+                <span className={styles.learned}>&ldquo;{learnLine}&rdquo;</span>
+              ) : (
+                <span className={styles.lineBox}>
+                  <LineForm day={day} value="" />
+                </span>
+              ))}
+            {h.auto === "github" && !h.done && (
+              <Link href="/mission#build" className={styles.miniLink}>
+                Ticks itself when you push
+              </Link>
             )}
           </HabitRow>
         ))}
